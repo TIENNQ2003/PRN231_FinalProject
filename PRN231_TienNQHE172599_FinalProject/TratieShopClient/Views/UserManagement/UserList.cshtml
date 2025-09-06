@@ -1,0 +1,95 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+
+<div class="container mt-4">
+    <h2 class="mt-4">Danh sách người dùng</h2>
+    <a href="/UserManagement/Create" class="btn btn-success mb-3">➕ Thêm người dùng mới</a>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Họ và Tên</th>
+                <th>Địa chỉ</th>
+                <th>Số điện thoại</th>
+                <th>Giới tính</th>
+                <th>Email</th>
+                <th>Tên đăng nhập</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody">
+            <!-- Dữ liệu sẽ được tải ở đây -->
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        loadUsers(); // Tải danh sách người dùng khi trang được tải
+    });
+
+    function loadUsers() {
+        $.ajax({
+            url: "https://localhost:7161/api/Users",
+            type: "GET",
+            contentType: "application/json",
+            success: function (users) {
+                $("#userTableBody").empty();
+                $.each(users, function (index, user) {
+                    $("#userTableBody").append(`
+                        <tr>
+                            <td>${user.userId}</td>
+                            <td>${user.fullName != null ? user.fullName : 'N/A'}</td>
+                            <td>${user.address != null ? user.address : 'N/A'}</td>
+                            <td>${user.phone != null ? user.phone : 'N/A'}</td>
+                            <td>${user.gender ? 'Nam' : 'Nữ'}</td>
+                            <td>${user.email}</td>
+                            <td>${user.userName}</td>
+                            <td>${user.roleName}</td>
+                            <td>${user.status ? 'Hoạt động' : 'Không hoạt động'}</td>
+                            <td>
+                                <a href="/UserManagement/Update?id=${user.userId}" class="btn btn-primary btn-sm">✏ Cập nhật</a>
+                                <button class="btn btn-danger btn-sm" onclick="deleteUser(${user.userId})">🗑 Xóa</button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Lấy danh sách người dùng thất bại.", "error");
+            }
+        });
+    }
+
+    function deleteUser(userId) {
+        swal({
+            title: "Bạn chắc chắn chứ?",
+            text: "Nếu bạn xóa, bạn sẽ không thể khôi phục tài khoản này!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Users/${userId}`,
+                    type: "DELETE",
+                    success: function () {
+                        swal("🎉 Thành công", "Xóa người dùng thành công!", "success").then(() => {
+                            loadUsers(); // Cập nhật danh sách
+                        });
+                    },
+                    error: function () {
+                        swal("❌ Lỗi", "Xóa người dùng thất bại.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

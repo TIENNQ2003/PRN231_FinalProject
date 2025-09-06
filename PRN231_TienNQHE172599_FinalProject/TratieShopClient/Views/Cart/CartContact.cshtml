@@ -1,0 +1,302 @@
+﻿@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+            const payload = parseJwt(token);
+            const userId = payload.sub; // UserId
+            const fullName = payload.name;
+
+            function parseJwt(token) {
+                try {
+                    const base64Url = token.split('.')[1];
+                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join(''));
+                    return JSON.parse(jsonPayload);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // Lấy danh sách giỏ hàng của người dùng
+            $.ajax({
+                url: `https://localhost:7161/api/Carts?userId=${userId}`,
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                type: 'GET',
+                success: function (data) {
+                    let totalPrice = 0;
+                    let cartHtml = '';
+                    let orderDetails = [];
+
+                    data.forEach(function (item) {
+                        let price = item.product.unitPrice * (100 - item.product.discount) / 100;
+                        let totalItemPrice = price * item.quantity;
+                        totalPrice += totalItemPrice;
+
+                        orderDetails.push({
+                            productId: item.productId,
+                            quantity: item.quantity,
+                            unitPrice: totalItemPrice
+                        });
+
+                        cartHtml += `
+                    <div class="card mb-3" style="font-size: 14px;color: black;">
+                        <div class="card-body" style="padding: 12px 0">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="d-flex flex-row align-items-center justify-content-center" style="width: 46%;">
+                                    <div class="mr-3">
+                                        <img style="width: 80px; margin-right: 20px;" src="/${item.product.productImages.imageUrl}" class="d-block ui-bordered mr-4" alt="">
+                                    </div>
+                                    <div style="width: 285px;font-size: 14px;" class="ms-3">
+                                        ${item.product.productName}
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-row align-items-center justify-content-center" style="width: 20%;">
+                                    <div>
+                                        <h5 style="font-size: 14px;" class="mb-0">
+                                            ₫ ${Math.round(price).toLocaleString()}
+                                        </h5>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-row align-items-center justify-content-center" style="width: 13%">
+                                    <div>
+                                        <h5 style="font-size: 14px;" class="fw-normal mb-0">${item.quantity}</h5>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-row align-items-center justify-content-center" style="width: 20%;">
+                                    <div>
+                                        <h5 style="font-size: 14px;" class="mb-0">
+                                            ₫ ${Math.round(totalItemPrice).toLocaleString()}
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                    });
+
+                    $('#cart-items').html(cartHtml);  // Gắn dữ liệu giỏ hàng vào div có id="cart-items"
+                    $("#totalPriceInOrder").text(totalPrice.toLocaleString() + " ₫");
+                    $("#totalBuyMoney").val(totalPrice);
+                    $("#totalPriceInOrderFinal").text(totalPrice.toLocaleString() + " ₫");
+
+                    // Xử lý khi click "Đặt hàng"
+                    $("#btnPlaceOrder").click(function (e) {
+                        e.preventDefault();
+
+                        const address = $("#user-address").val();
+                        const phone = $("#user-phone").val();
+
+                        const orderData = {
+                            userId: userId,
+                            receiverName: fullName,
+                            deliverAddress: address,
+                            phone: phone,
+                            isDeleted: false,
+                            statusId: 0,
+                            totalPrice: totalPrice,
+                            orderDetails: orderDetails
+                        };
+                        console.log("Order Data:", JSON.stringify(orderData, null, 2));
+                        console.log("Order Details:");
+                        orderData.orderDetails.forEach((detail, index) => {
+                            console.log(`Item ${index + 1}:`, detail);
+                        });
+
+                        $.ajax({
+                            url: "https://localhost:7161/api/orders",
+                            type: "POST",
+                            headers: {
+                                "Authorization": "Bearer " + token
+                            },
+                            contentType: "application/json",
+                            data: JSON.stringify(orderData),
+                            success: function () {
+                                Swal.fire({
+                                    title: "Thành công!",
+                                    text: "Đặt hàng thành công!",
+                                    icon: "success",
+                                    confirmButtonText: "OK"
+                                }).then(() => {
+                                    window.location.href = "/Home/HomePage";
+                                });
+                            },
+                            error: function () {
+                                Swal.fire({
+                                    title: "Lỗi!",
+                                    text: "Có lỗi xảy ra khi đặt hàng!",
+                                    icon: "error",
+                                    confirmButtonText: "Thử lại"
+                                });
+                            }
+                        });
+                    });
+                },
+                error: function () {
+                    alert("Lỗi khi lấy giỏ hàng!");
+                }
+            });
+
+            $.ajax({
+                url: `https://localhost:7161/api/Users/${userId}`,
+                type: 'GET',
+                success: function (data) {
+                    $('#user-fullname').val(data.fullName); // Hiển thị tên người dùng
+                    $('#FullNameOfUserOrder').text(data.fullName); // Hiển thị tên người dùng
+                    $('#user-address').val(data.address); // Hiển thị địa chỉ người dùng
+                    $('#user-phone').val(data.phone); // Hiển thị số điện thoại người dùng
+                },
+                error: function () {
+                    alert("Lỗi khi lấy thông tin người dùng!");
+                }
+            });
+        });
+
+    </script>
+}
+
+<style>
+    #topz-mark-deco {
+        height: 3px;
+        width: 100%;
+        margin-bottom: 20px;
+        background-position-x: -30px;
+        background-size: 116px 3px;
+        background-image: repeating-linear-gradient(45deg,#6fa6d6,#6fa6d6 33px,transparent 0,transparent 41px,#f18d9b 0,#f18d9b 74px,transparent 0,transparent 82px);
+    }
+</style>
+
+<section class="h-100 h-custom">
+    <div class="container py-5 h-100">
+        <div class="row d-flex justify-content-center align-items-center h-100">
+            <div class="col">
+                <div class="card">
+                    <div class="card-body p-4">
+
+                        <div class="row">
+                            <div class="col-lg-7">
+
+                                <h5 class="mb-3">
+                                    <a href="/Carts/CartDetail" class="text-body">
+                                        <i class="fas fa-long-arrow-alt-left me-2"></i>Trở lại giỏ hàng
+                                    </a>
+                                </h5>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div>
+                                        <h2 class="mb-1">Đơn hàng của <span id="FullNameOfUserOrder" class="text-danger font-weight-bold"></span></h2>
+                                    </div>
+                                </div>
+                                <div id="topz-mark-deco"></div>
+                                <div class="card mb-3" style="font-size: 14px;font-weight: bold;color: black;">
+                                    <div class="card-body" style="padding: 12px 0">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <div class="d-flex flex-row align-items-center justify-content-center" style="width: 46%">
+                                                <div>
+                                                    Sản phẩm
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex flex-row align-items-center justify-content-center" style="width: 20%">
+                                                <div>
+                                                    Đơn giá
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-row align-items-center justify-content-center" style="width: 13%">
+                                                <div>
+                                                    Số lượng
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-row align-items-center justify-content-center" style="width: 20%">
+                                                <div>
+                                                    Thành tiền
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="cart-items">
+
+                                </div>
+
+
+                            </div>
+
+                            <div class="col-lg-5 d-flex align-items-end">
+                                <div style="width: 100%; height: 100%; background: var(--secondary)" class="card text-dark rounded-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-4">
+                                            <h5 style="font-size: 24px;" class="mb-0">Thông tin khách hàng</h5>
+                                        </div>
+                                        <form method="post" class="mt-4">
+
+                                            <input type="hidden" name="service" value="placeorder">
+                                            <input type="hidden" name="totalBuyMoney" id="totalBuyMoney">
+
+                                            @*@foreach (var item in Model.selectedItem)
+                                                {
+                                                    <input type="hidden" name="buyItem" value="@item.ProductId" />
+                                                }*@
+                                            <input type="hidden" name="quantity_buynow" value="<%=quantity_buynow%>">
+
+                                            <div class="form-outline form-white mb-4">
+                                                <label class="form-label">Tên khách hàng</label>
+                                                <input name="receiverName" type="text" id="user-fullname" class="form-control form-control-lg" style="font-size: 18px" />
+                                            </div>
+
+                                            <div class="form-outline form-white mb-4">
+                                                <label class="form-label">Địa chỉ giao hàng</label>
+                                                <input name="address" type="text" id="user-address" class="form-control form-control-lg" style="font-size: 18px" />
+                                            </div>
+
+                                            <div class="form-outline form-white mb-4">
+                                                <label class="form-label">Số điện thoại</label>
+                                                <input name="phone" type="text" id="user-phone" class="form-control form-control-lg" style="font-size: 18px" />
+                                            </div>
+
+                                            <hr class="my-4">
+
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-2">Số tiền</p>
+                                                <p class="mb-2" id="totalPriceInOrder"></p>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-2">Phí Ship</p>
+                                                <p class="mb-2">Miễn phí vận chuyển</p>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between">
+                                                <p class="mb-2">Thanh toán</p>
+                                                <p class="mb-2">Thanh toán khi nhận hàng</p>
+                                            </div>
+
+                                            <div class="d-flex justify-content-between mb-4">
+                                                <p class="mb-2">Tổng số tiền</p>
+                                                <p style="font-size: 20px" class="mb-2"><strong id="totalPriceInOrderFinal"></strong></p>
+                                            </div>
+
+                                            <button type="button" id="btnPlaceOrder" class="btn btn-primary btn-block btn-lg">
+                                                <div class="d-flex justify-content-center">
+                                                    <span><strong>Đặt hàng</strong></span>
+                                                </div>
+                                            </button>
+
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

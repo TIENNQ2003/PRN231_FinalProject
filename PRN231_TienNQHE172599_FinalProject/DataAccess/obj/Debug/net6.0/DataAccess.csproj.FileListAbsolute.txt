@@ -1,0 +1,16 @@
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\appsettings.json
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\DataAccess.deps.json
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\DataAccess.dll
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\DataAccess.pdb
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\BusinessObject.dll
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\bin\Debug\net6.0\BusinessObject.pdb
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.csproj.AssemblyReference.cache
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.AssemblyInfoInputs.cache
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.AssemblyInfo.cs
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.csproj.CoreCompileInputs.cache
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.csproj.CopyComplete
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.dll
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\refint\DataAccess.dll
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\DataAccess.pdb
+C:\Users\nqtie\Documents\PRN231\PRN231_TienNQHE172599_FinalProject\DataAccess\obj\Debug\net6.0\ref\DataAccess.dll

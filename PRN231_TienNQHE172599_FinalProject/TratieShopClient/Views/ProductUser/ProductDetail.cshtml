@@ -1,0 +1,205 @@
+﻿@model TratieShopClient.Controllers.ProductDetailViewModelMVC
+@{
+
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/Products/ProductDetails.css" />
+    <link rel="stylesheet" href="~/css/Products/ProductList.css" />
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+
+<style>
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        background-color: var(--secondary);
+        padding: 8px;
+    }
+</style>
+
+<div style="font-size: 16px;" class="breadcrumb">
+    <a class="text-primary menu-item text-decoration-none me-2" href="/Home/HomePage">Trang chủ </a>
+    <i class="fa-solid fa-caret-right me-2 text-dark"></i>
+    <a class="text-decoration-none text-primary menu-item" href="/ProductUser/ProductList">Sản Phẩm</a>
+    <i class="fa-solid fa-caret-right me-2 text-dark" style="margin-left: 5px"></i>
+    <a class="text-primary text-decoration-none menu-item">@Model.Product.ProductName</a>
+</div>
+
+<div style="box-sizing: border-box;padding: 0 8px;">
+    <div style="width: 100%;display: flex;height: 40%;">
+
+        <div id="list_image" class="col-lg-1 p-1" style="border: 1px solid var(--secondary);height: 100%; padding-bottom: 0!important; padding-top: 0!important; overflow: hidden;flex: 0 0 10%;max-width: 10%;">
+            @foreach (var image in Model.Product.ProductImages)
+            {
+                <div class="carousel-inner product-links-wap" role="listbox" style="width: 100%; height: 25%; overflow: hidden;">
+                    <div class="w-100" style="height: 100%;">
+                        <a class="w-100 h-100 d-block" href="#" style="width: 100% !important; height: 0 !important; padding-bottom: 100%; position: relative;">
+                            <img class="card-img img-fluid"
+                                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
+                                 src="@("/"+image.ImageUrl)"
+                                 alt="Product Image 3">
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="main_image" class="col-lg-4" style="padding: 0; overflow: hidden;height: 100%;flex: 0 0 37%;
+                                     max-width: 37%">
+            @foreach (var image in Model.Product.ProductImages)
+            {
+                if (image.DefaultImage == true)
+                {
+                    <div class="card mb-3" style="width: 100%; height: 100%; padding-bottom: 100%; position: relative;">
+                        <img class="card-img img-fluid" src="@("/"+image.ImageUrl)" alt="Card image cap" id="product-detail" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="col-lg-6 px-4" style="flex: 0 0 52%; max-width: 52%;height: 100%;">
+            <div class="card" style="height: 100%;">
+                <div class="card-body">
+                    <h2 id="product_name" style="border-bottom: 1px solid black" class="h2 pb-2">@Model.Product.ProductName</h2>
+
+                    <div>
+                        @Model.Product.Description
+                    </div>
+
+                    <div class="product-detail-price">
+                        <div class="old-price">
+                            ₫ @Math.Round((decimal)Model.Product.UnitPrice, 0).ToString("N0")
+                        </div>
+                        <div class="new-price">
+                            @Math.Round((decimal)Model.Product.UnitPrice * (1 - (decimal)Model.Product.Discount / 100), 0).ToString("N0")
+                        </div>
+                        <div class="discount">
+                            @Model.Product.Discount% GIẢM
+                        </div>
+                    </div>
+
+                    <ul class="list-inline mt-4">
+                        <li class="list-inline-item">
+                            <h6>Thương Hiệu: </h6>
+                        </li>
+                        <li class="list-inline-item">
+                            <span class="text-muted"><strong>@Model.Product.CategoryName</strong></span>
+                        </li>
+                    </ul>
+
+                    <ul class="list-inline mt-4">
+                        <li class="list-inline-item">
+                            <h6>Vận chuyển: </h6>
+                        </li>
+                        <li class="list-inline-item">
+                            <img style="width: 30px;" src="~/Images/logo/freeship.png" alt="">
+                            Miễn phí vận chuyển
+                        </li>
+                    </ul>
+
+                    <!--=============================Parameter add to cart=======================================-->
+                    <form id="form_buynow" action="cartcontact" method="post">
+                        <input type="hidden" name="product_quantity" id="product_quantity" value="1">
+                        <input type="hidden" name="product_id" id="product_id" value="@Model.Product.ProductId">
+                    </form>
+
+                    <div id="check_quantity" class="col-auto" style="padding: 0;">
+                        <div class="d-flex mb-3">
+                            <div style="margin-right: 20px; font-weight: 500; color: #1C1C1C">Số lượng:</div>
+                            @if (Model.Product.UnitinStock > 0)
+                            {
+                                <div id="counter" style="margin-right: 40px;" class="counter">
+                                    <input type="hidden" name="unitstock" id="unitstock" class="unitstock" value="@Model.Product.UnitinStock">
+                                    <input type="hidden" name="unitstock" id="unitstock" class="unitstock" value="@Model.Product.UnitinStock">
+                                    <button class="quantity-button minus" type="button">
+                                        <i class="fa-solid fa-minus"></i>
+                                    </button>
+                                    <input id="product_quantity" class="quantity-input" name="quantity" type="text" value="1">
+                                    <button class="quantity-button plus" type="button">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div style="margin-right: 20px;">Có sẵn:</div>
+                                <div class="quantity-instock">@Model.Product.UnitinStock</div>
+                            }
+                            else
+                            {
+                                <div style="color: red;">Hết hàng</div>
+                            }
+                        </div>
+                        @if (Model.Product.UnitinStock > 0)
+                        {
+                            <div style="display: flex; ">
+                                <button type="button" onclick="addToCart(@Model.Product.UnitPrice,@Model.Product.Discount)" class="btn btn-primary px-3 me-3"><i class="fa fa-shopping-cart mr-1"></i> Thêm Vào Giỏ Hàng</button>
+                                <div>
+                                    <a  href="/Cart/CartContactByNow?productId=@Model.Product.ProductId" class="btn btn-primary px-3 ml-1"><i class="fa-solid fa-dollar-sign mr-1"></i>Mua Ngay</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="py-5">
+    <div class="text-center mb-4">
+        <h2 class="section-title px-5"><span class="px-2">Sản Phẩm Liên Quan</span></h2>
+    </div>
+
+    <div class="row px-xl-5" style="margin-left: 25px">
+        <div class="col">
+            <div class="owl-carousel related-carousel">
+                <div class="row">
+                    @if (Model.RelatedProducts.Count() > 0)
+                    {
+                        foreach (var product in Model.RelatedProducts)
+                        {
+                            <div class="col-lg-3 col-md-6 col-sm-12 pb-1">
+                                <div class="card product-item border-0 mb-4" style="height: 440px;
+                                    border: 1px solid var(--secondary) !important;">
+
+                                    <div class="card-header product-img position-relative overflow-hidden bg-transparent border p-0" style="height: 292px;">
+                                        <div class="sale-label">@product.Discount%</div>
+                                        <img class="img-fluid w-100" src="@("/"+product.ProductImages.ImageUrl)" style="object-fit: contain" alt="">
+                                    </div>
+
+                                    <div class="card-body border-left border-right text-center p-2">
+                                        <h6 class=" mb-3" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@product.ProductName</h6>
+
+                                        <h6>
+                                            @Math.Round((decimal)product.UnitPrice * (100 - (decimal)product.Discount) / 100, 0).ToString("N0") VND
+                                        </h6>
+                                        <h6 class="text-muted ml-2">
+                                            <del>
+                                                @Math.Round((decimal)product.UnitPrice, 0).ToString("N0") VND
+                                            </del>
+                                        </h6>
+                                    </div>
+                                    <div class="card-footer d-flex justify-content-center mt-auto">
+                                        <a href="/ProductUser/ProductDetail?id=@product.ProductId" class="btn btn-sm text-dark p-0"><i class="fas fa-eye text-primary mr-1"></i> Xem Chi Tiết</a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <h4 class="text-center">Không có sản phẩm nào</h4>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-1.12.4.min.js" integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
+<script src="~/js/Products/ProductUserDetail.js">
+</script>
+
+
+

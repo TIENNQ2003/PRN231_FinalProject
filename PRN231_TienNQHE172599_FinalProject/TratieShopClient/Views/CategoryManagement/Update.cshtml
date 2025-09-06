@@ -1,0 +1,88 @@
+﻿@{
+    Layout = "_LayoutAdmin";  // Layout của bạn
+}
+<div class="container-fluid">
+    <h2>Thay đổi thông tin Loại sản phầm</h2>
+    <form id="editCategoryForm">
+        <input type="hidden" id="categoryId" /> <!-- Lưu CategoryId ẩn -->
+        <input type="hidden" id="isDeleted" value="false" />
+        <div class="form-group">
+            <label for="categoryName">Tên loại sản phẩm:</label>
+            <input type="text" id="categoryName" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+            <label for="categoryStatus">Trạng thái:</label>
+            <select id="categoryStatus" class="form-control">
+                <option value="true">Hoạt động</option>
+                <option value="false">Không hoạt động</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">cập nhật</button>
+        <a href="/CategoryManagement/CategoryList" class="btn btn-secondary">Hủy bỏ</a>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlParams = new URLSearchParams(window.location.search);
+        var categoryId = urlParams.get('id'); // Lấy ID từ URL
+
+        if (!categoryId) {
+            swal("⚠️ Error", "Category ID is missing!", "error").then(() => {
+                window.location.href = "/CategoryManagement/CategoryList";
+            });
+        }
+
+        loadCategory(categoryId);
+
+        $("#editCategoryForm").submit(function (event) {
+            event.preventDefault();
+            updateCategory(categoryId);
+        });
+    });
+
+    function loadCategory(categoryId) {
+        $.ajax({
+            url: "https://localhost:7161/api/Categories/" + categoryId,
+            type: "GET",
+            success: function (category) {
+                $("#categoryId").val(category.categoryId);
+                $("#categoryName").val(category.categoryName);
+                $("#categoryStatus").val(category.status.toString());
+            },
+            error: function () {
+                swal("❌ Error", "Load loại sản phẩm thất bại", "error").then(() => {
+                    window.location.href = "/CategoryManagement/CategoryList";
+                });
+            }
+        });
+    }
+
+    function updateCategory(categoryId) {
+        var category = {
+            categoryId: parseInt($("#categoryId").val()),
+            categoryName: $("#categoryName").val(),
+            status: $("#categoryStatus").val() === "true",
+            isDeleted: $("#isDeleted").val() === "true"
+        };
+
+        $.ajax({
+            url: "https://localhost:7161/api/Categories/" + categoryId,
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(category),
+            success: function () {
+                swal("🎉 Success", "Loại sản phẩm được cập nhật thành công!", "success").then(() => {
+                    window.location.href = "/CategoryManagement/CategoryList";
+                });
+            },
+            error: function () {
+                swal("❌ Error", "Cập nhật thất bại", "error");
+            }
+        });
+    }
+</script>

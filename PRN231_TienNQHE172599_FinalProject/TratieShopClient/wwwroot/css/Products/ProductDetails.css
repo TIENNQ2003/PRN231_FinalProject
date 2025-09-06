@@ -1,0 +1,70 @@
+﻿.product-detail-price {
+    margin-top: 20px;
+    background-color: #f9f9f9;
+    padding: 8px 20px;
+    display: flex;
+    font-family: sans-serif;
+    align-items: center;
+}
+
+.old-price {
+    color: #929292;
+    margin-right: 10px;
+    line-height: 19px;
+    text-decoration: line-through;
+    font-size: 20px;
+}
+
+.new-price {
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: 600;
+    margin-right: 20px;
+}
+
+.discount {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 4px 12px;
+    font-weight: 600;
+}
+
+.counter {
+    display: flex;
+}
+
+    .counter .quantity-button {
+        background-color: var(--primary);
+        border: 1px solid #111;
+        padding: 4px 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 16px;
+        cursor: pointer;
+        border: 1px solid #bbb6b6;
+        color: #1C1C1C;
+        transition: .5s;
+    }
+
+.quantity-button:hover {
+    color: white;
+    transition: .5s;
+}
+
+.quantity-button:focus {
+    color: white;
+    outline: 4px solid #ddc7c6;
+}
+
+.counter .quantity-input {
+    width: 55px;
+    padding: 4px 8px;
+    text-align: center;
+    outline: none;
+    font-size: 14px;
+    border: 1px solid #bbb6b6;
+    background-color: var(--secondary);
+    font-weight: bold;
+    /*margin: 0 0.5px;*/
+}

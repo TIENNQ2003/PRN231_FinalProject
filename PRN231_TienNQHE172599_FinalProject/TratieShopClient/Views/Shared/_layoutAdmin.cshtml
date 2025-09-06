@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CustomerSite.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/font-awesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Amin/layoutAdmin.css" asp-append-version="true" />
+</head>
+
+<body>
+    <header style="position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container row">
+                <a asp-page="/Index" class="text-decoration-none col-2">
+                    <h1 class="m-0 text-black font-weight-semi-bold"><span class="shop-name font-weight-bold border px-3 mr-1">Tratie</span>Shop</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="col-4 navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    @*<ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-area="" asp-page="/Index">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-area="" asp-page="/Products/ProductList">Sản phẩm</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-area="" asp-page="/Products/ProductList">Về chúng tôi</a>
+                        </li>
+                    </ul>*@
+                </div>
+
+                @*<div id="search-and-cart" class="col-3 align-content-center">
+                    <div class="row">
+                        <form class="col-8" action="">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Tìm kiếm ">
+                                <div class="input-group-append">
+                                    <span class="h-100 input-group-text bg-transparent text-primary">
+                                        <i class="fa fa-search"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>*@
+                <div  id="accountMenu" class="col-2 text-black text-end text-decoration-none">
+                    @*<a asp-page="/Account/Profile">TienNQ</a>
+                    <ul class="menu_login">
+                        <li><a asp-page="/Account/LogOut">Đăng xuất</a></li>
+                    </ul>*@
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid bg-gray" style="padding-top: 120px;">
+        <div class="d-flex">
+            <!-- Thanh Menu Người Dùng -->
+            <div class="user-info-left">
+                <div class="info-top">
+                    <i class="fa-regular fa-circle-user icon-user"></i>
+                    <div class="info-name">
+                        <div id="info-username" class="info-username">TienNQ</div>
+                    </div>
+                </div>
+                <div class="info-bot">
+                    <ul class="list-info">
+                        <li class="info-task">
+                            <a asp-controller="Statistic" asp-action="Index">
+                                <div>
+                                    <i style="color: green;" class="fa-solid fa-chart-pie"></i>
+                                </div>
+                                Xem thống kê
+                            </a>
+                        </li>
+                        <li class="info-task">
+                            <a asp-controller="ProductManagement" asp-action="ProductList">
+                                <div>
+                                    <i style="color: green;" class="fa-solid fa-layer-group"></i>
+                                </div>
+                                Quản lý sản phẩm
+                            </a>
+                        </li>
+                        <li class="info-task">
+                            <a asp-controller="OrderManagement" asp-action="OrderList">
+                                <div>
+                                    <img style="width: 25px;" src="https://down-vn.img.susercontent.com/file/f0049e9df4e536bc3e7f140d071e9078">
+                                </div>
+                                Quản lý đơn hàng
+                            </a>
+                        </li>
+                        <li class="info-task">
+                            <a asp-controller="UserManagement" asp-action="UserList">
+                                <div>
+                                    <i style="color: green;" class="fa-solid fa-user"></i>
+                                </div>
+                                Quản lý người dùng
+                            </a>
+                        </li>
+                        <li class="info-task">
+                            <a asp-controller="CategoryManagement" asp-action="CategoryList">
+                                <div>
+                                    <i style="color:#ee4d2d;" class="fa-solid fa-list"></i>
+                                </div>
+                                Quản lý loại sản phẩm
+                            </a>
+                        </li>
+
+                        <li class="info-task">
+                            <a asp-controller="RoleManagement" asp-action="RoleList">
+                                <div>
+                                    <i style="color: green;" class="fa-solid fa-table"></i>
+                                </div>
+                                Quản lý vai trò
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Nội dung chính -->
+            <div class="user-info-right">
+                <main role="main" class="py-3 d-flex" style="flex: 1 1 auto">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - CustomerSite - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/siteAdmin.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            LoadContent();
+        });
+
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function LoadContent() {
+            const token = localStorage.getItem("tokenAdmin") || sessionStorage.getItem("tokenAdmin");
+            const $menu = $("#accountMenu");
+
+            if (!token) {
+                $menu.html(`<a href="/User/Login" class="text-black text-end text-decoration-none">Đăng nhập</a>`);
+                return;
+            }
+
+            const payload = parseJwt(token);
+            if (!payload || !payload.sub) {
+                $menu.html(`<a href="/User/Login" class="text-black text-end text-decoration-none">Đăng nhập</a>`);
+                return;
+            }
+
+            const userId = payload.sub; // UserId
+            const username = payload.name || payload.unique_name || "Người dùng"; // Username hiển thị
+            const usernameElement = document.getElementById("info-username");
+            if (usernameElement) {
+                usernameElement.textContent = username;
+            }
+            $menu.html(`
+        <div class="dropdown">
+            <a class="dropdown-toggle text-black text-decoration-none" href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                ${username}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                <li><a class="dropdown-item" href="#" onclick="logout()">Đăng xuất</a></li>
+            </ul>
+        </div>
+`          );
+        }
+
+        function logout() {
+            localStorage.removeItem("tokenAdmin");
+            sessionStorage.removeItem("tokenAdmin");
+            window.location.href = "/user/login";
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

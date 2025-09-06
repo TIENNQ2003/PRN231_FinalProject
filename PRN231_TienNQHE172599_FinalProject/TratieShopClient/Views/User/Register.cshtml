@@ -1,0 +1,90 @@
+﻿@{
+    Layout = null;
+}
+<head>
+    <link rel="stylesheet" href="~/css/Account/register.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+</head>
+
+<div class="register_form" id="register_form">
+    <div class="register">
+        <div class="register_image">
+            <img src="~/images/logo/banner.png" alt="banner">
+        </div>
+        <div class="wrapper_register">
+            <form id="registerForm">
+                <h1>Đăng ký</h1>
+
+                <div class="input_box_register">
+                    <input id="Username" type="text" placeholder="Tên đăng nhập" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="input_box_register">
+                    <input id="Password" type="password" class="passwordRegister" placeholder="Mật khẩu" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+                <div class="input_box_register">
+                    <input id="Email" type="email" placeholder="Email" required>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+
+                <button type="submit" class="btn">Đăng ký</button>
+
+                <div class="register-link">
+                    <p>Đã có tài khoản? <a href="/Account/Login">Đăng nhập ngay</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $("#registerForm").on("submit", function (e) {
+            e.preventDefault();
+
+            const userName = $("#Username").val().trim();
+            const passWord = $("#Password").val().trim();
+            const email = $("#Email").val().trim();
+
+            if (!userName || !passWord || !email) {
+                swal("Lỗi", "Vui lòng nhập đầy đủ thông tin!", "warning");
+                return;
+            }
+
+            const data = {
+                userName: userName,
+                passWord: passWord,
+                email: email,
+                roleId: 2,
+                status: true,
+                isDeleted: false
+            };
+
+            $.ajax({
+                url: "https://localhost:7161/api/Users",
+                method: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify(data),
+                success: function () {
+                    swal("Đăng ký thành công!", "Chuyển đến trang đăng nhập...", "success")
+                        .then(() => {
+                            window.location.href = "/User/Login";
+                        });
+                },
+                error: function (xhr) {
+                    let message = "Đăng ký thất bại. Vui lòng kiểm tra lại!";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        message = xhr.responseJSON.message;
+                    }
+                    swal("Lỗi", message, "error");
+                }
+            });
+        });
+    });
+</script>

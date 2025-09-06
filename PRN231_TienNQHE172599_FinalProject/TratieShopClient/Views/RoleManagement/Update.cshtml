@@ -1,0 +1,90 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid">
+    <h2>Cập nhật vai trò</h2>
+    <form id="updateRoleForm">
+        <input type="hidden" id="roleId" />
+        <input type="hidden" id="isDeleted" value="false" />
+
+        <div class="form-group">
+            <label for="roleName">Tên vai trò:</label>
+            <input type="text" id="roleName" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+            <label for="roleStatus">Trạng thái:</label>
+            <select id="roleStatus" class="form-control">
+                <option value="true">Hoạt động</option>
+                <option value="false">Không hoạt động</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Cập nhật</button>
+        <a href="/RoleManagement/RoleList" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var urlParams = new URLSearchParams(window.location.search);
+        var roleId = urlParams.get('id');
+
+        if (!roleId) {
+            swal("⚠️ Lỗi", "Thiếu ID vai trò!", "warning").then(() => {
+                window.location.href = "/RoleManagement/RoleList";
+            });
+        }
+
+        loadRole(roleId);
+
+        $("#updateRoleForm").submit(function (event) {
+            event.preventDefault();
+            updateRole(roleId);
+        });
+    });
+
+    function loadRole(roleId) {
+        $.ajax({
+            url: "https://localhost:7161/api/Roles/" + roleId,
+            type: "GET",
+            success: function (role) {
+                $("#roleId").val(role.roleId);
+                $("#roleName").val(role.roleName);
+                $("#roleStatus").val(role.status.toString());
+            },
+            error: function () {
+                swal("❌ Lỗi", "Không thể tải dữ liệu vai trò", "error").then(() => {
+                    window.location.href = "/RoleManagement/RoleList";
+                });
+            }
+        });
+    }
+
+    function updateRole(roleId) {
+        var role = {
+            roleId: parseInt($("#roleId").val()),
+            roleName: $("#roleName").val(),
+            status: $("#roleStatus").val() === "true",
+            isDeleted: $("#isDeleted").val() === "true"
+        };
+
+        $.ajax({
+            url: "https://localhost:7161/api/Roles/" + roleId,
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(role),
+            success: function () {
+                swal("🎉 Thành công", "Vai trò đã được cập nhật!", "success").then(() => {
+                    window.location.href = "/RoleManagement/RoleList";
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Không thể cập nhật vai trò.", "error");
+            }
+        });
+    }
+</script>

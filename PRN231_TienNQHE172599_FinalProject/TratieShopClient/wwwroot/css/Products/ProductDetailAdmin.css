@@ -1,0 +1,152 @@
+﻿:root {
+    --primary: #e74c3c;
+    --secondary: #f9f9f9;
+    --text-dark: #1C1C1C;
+}
+
+.product-container {
+    display: flex;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.product-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 40%;
+    padding-right: 20px;
+}
+
+.image-thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.thumbnail img {
+    width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    padding: 5px;
+}
+
+.main-image img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+
+.product-right {
+    flex: 2;
+    padding: 20px;
+    background: white;
+}
+
+.product-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.product-description {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.product-detail-price {
+    display: flex;
+    align-items: center;
+    background-color: var(--secondary);
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
+.old-price {
+    color: #929292;
+    text-decoration: line-through;
+    font-size: 18px;
+    margin-right: 10px;
+}
+
+.new-price {
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.discount {
+    background-color: var(--primary);
+    color: white;
+    padding: 5px 10px;
+    font-weight: bold;
+}
+
+.brand, .shipping {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.quantity-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.counter {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
+}
+
+.quantity-button {
+    background-color: var(--primary);
+    border: 1px solid #ddd;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    color: white;
+}
+
+.quantity-input {
+    width: 50px;
+    text-align: center;
+    border: 1px solid #ddd;
+    padding: 5px;
+}
+
+.stock-info {
+    margin-left: 10px;
+    font-size: 16px;
+    color: var(--text-dark);
+}
+
+.out-of-stock {
+    color: red;
+    font-weight: bold;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+}
+
+.btn-buy {
+    background-color: #27ae60;
+    color: white;
+}

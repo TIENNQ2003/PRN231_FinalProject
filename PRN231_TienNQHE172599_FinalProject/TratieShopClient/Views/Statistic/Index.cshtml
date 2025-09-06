@@ -1,0 +1,205 @@
+﻿@{
+    Layout = "_LayoutAdmin";  // Layout của bạn
+    ViewData["Title"] = "Thống kê đơn hàng và doanh thu";
+}
+<div>
+    <h2>Thống kê đơn hàng và doanh thu</h2>
+    <h3>Tháng này</h3>
+
+    <div class="stats-container">
+        <div class="stat-box">
+            <h4>Doanh thu tháng này</h4>
+            <p id="totalRevenue">0 đ</p>
+        </div>
+        <div class="stat-box">
+            <h4>Đơn hàng tháng này</h4>
+            <p id="totalOrders">0 Đơn</p>
+        </div>
+        <div class="stat-box success">
+            <h4>Số đơn hàng thành công</h4>
+            <p id="totalSuccessOrders">0 Đơn</p>
+        </div>
+        <div class="stat-box danger">
+            <h4>Số đơn hàng bị hủy</h4>
+            <p id="totalCancelOrders">0 Đơn</p>
+        </div>
+    </div>
+
+    <h3>Thống kê chung</h3>
+    <div>
+        <label>Ngày Từ:</label>
+        <input type="date" id="dateFrom">
+        <label>Đến:</label>
+        <input type="date" id="dateTo">
+        <button onclick="loadGeneralStatistics()">Lọc</button>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="orderPieChart"></canvas>
+        <canvas id="revenueLineChart"></canvas>
+    </div>
+
+    
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            loadMonthlyStatistics();
+            loadGeneralStatistics();
+        });
+
+        function loadMonthlyStatistics() {
+            const token = localStorage.getItem("tokenAdmin") || sessionStorage.getItem("tokenAdmin");
+             if(!token) {
+                window.location.href = "/AccessDenied/AccessDenied";
+              }
+            $.ajax({
+                url: "https://localhost:7161/api/Orders/statistics/month",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                type: "GET",
+                success: function (data) {
+                    $("#totalRevenue").text(data.totalRevenue.toLocaleString('vi-VN') + " đ");
+                    $("#totalOrders").text(data.totalOrder + " Đơn");
+                    $("#totalSuccessOrders").text(data.totalSuccessOrder + " Đơn");
+                    $("#totalCancelOrders").text(data.totalCancelOrder + " Đơn");
+                },
+                error: function () {
+                    console.error("Lỗi tải dữ liệu tháng");
+                }
+            });
+        }
+
+        function loadGeneralStatistics() {
+            const token = localStorage.getItem("tokenAdmin") || sessionStorage.getItem("tokenAdmin");
+            if (!token) {
+                window.location.href = "/AccessDenied/AccessDenied";
+            }
+            let dateFrom = $("#dateFrom").val();
+            let dateTo = $("#dateTo").val();
+            $.ajax({
+                url: `https://localhost:7161/api/Orders/statistics/general?dateFrom=${dateFrom}&dateTo=${dateTo}`,
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                type: "GET",
+                success: function (data) {
+                    updatePieChart(data.orderAndNumberOfOrders);
+                    updateLineChart(data.dailyRevenues);
+                },
+                error: function () {
+                    console.error("Lỗi tải dữ liệu thống kê");
+                }
+            });
+        }
+
+        let pieChart, lineChart;
+
+        function updatePieChart(orderData) {
+            let labels = orderData.map(o => o.typeOfOrder);
+            let values = orderData.map(o => o.numberOfOrder);
+            let colors = ["#007bff", "#ffc107", "#28a745", "#dc3545"];
+
+            let totalOrders = values.reduce((sum, value) => sum + value, 0);
+
+            if (pieChart) pieChart.destroy();
+            let ctx = document.getElementById("orderPieChart").getContext("2d");
+            pieChart = new Chart(ctx, {
+                type: "pie",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        datalabels: {
+                            color: "#fff",
+                            formatter: (value, context) => {
+                                let percentage = ((value / totalOrders) * 100).toFixed(1);
+                                return percentage + "%";
+                            },
+                            font: {
+                                weight: "bold",
+                                size: 14
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+
+        function updateLineChart(revenueData) {
+            let labels = revenueData.map(r => new Date(r.date).toLocaleDateString());
+            let values = revenueData.map(r => r.totalRevenue);
+
+            if (lineChart) lineChart.destroy();
+            let ctx = document.getElementById("revenueLineChart").getContext("2d");
+            lineChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Doanh thu (VND)",
+                        data: values,
+                        borderColor: "#007bff",
+                        fill: true
+                    }]
+                }
+            });
+        }
+
+       
+    </script>
+}
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: Arial, sans-serif;
+    }
+
+    .stats-container {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        width: 20%;
+        font-size: 18px;
+        font-weight: bold;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .success {
+        border-left: 5px solid green;
+    }
+
+    .danger {
+        border-left: 5px solid red;
+    }
+
+    .chart-container {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+
+    canvas {
+        max-width: 500px;
+        max-height: 400px;
+    }
+</style>

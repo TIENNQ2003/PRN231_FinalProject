@@ -1,0 +1,114 @@
+﻿@{
+    Layout = "_LayoutProfile";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Chi tiết đơn hàng #<span id="orderId"></span></h2>
+
+    <!-- Thông tin đơn hàng và người nhận -->
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Thông tin đơn hàng</h4>
+            <div class="card p-3">
+                <p><strong>Ngày đặt:</strong> <span id="orderDate"></span></p>
+                <p><strong>Ngày yêu cầu:</strong> <span id="requireDate"></span></p>
+                <p><strong>Ngày giao:</strong> <span id="shippedDate"></span></p>
+                <p><strong>Trạng thái:</strong> <span id="statusName"></span></p>
+                <p><strong>Tổng tiền:</strong> <span id="totalPrice"></span> VND</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h4>Thông tin người nhận</h4>
+            <div class="card p-3">
+                <p><strong>Tên:</strong> <span id="receiverName"></span></p>
+                <p><strong>Điện thoại:</strong> <span id="phone"></span></p>
+                <p><strong>Địa chỉ giao hàng:</strong> <span id="deliverAddress"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="mt-4">
+        <h4>Sản phẩm trong đơn hàng</h4>
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Giá</th>
+                </tr>
+            </thead>
+            <tbody id="orderDetailsBody">
+                <!-- Dữ liệu sẽ được thêm bằng JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        const orderId = getOrderIdFromUrl();
+        if (!orderId) {
+            alert("Không tìm thấy ID đơn hàng!");
+            return;
+        }
+        loadOrderDetails(orderId);
+    });
+
+    function getOrderIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("id");
+    }
+
+    function loadOrderDetails(orderId) {
+        $.ajax({
+            url: `https://localhost:7161/api/Orders/${orderId}`,
+            type: "GET",
+            contentType: "application/json",
+            success: function (order) {
+                if (!order) {
+                    alert("Không tìm thấy đơn hàng!");
+                    return;
+                }
+
+                // Cập nhật thông tin đơn hàng
+                $("#orderId").text(order.orderId);
+                $("#receiverName").text(order.receiverName);
+                $("#phone").text(order.phone);
+                $("#deliverAddress").text(order.deliverAddress);
+                $("#orderDate").text(formatDate(order.orderDate));
+                $("#requireDate").text(formatDate(order.requireDate));
+                $("#shippedDate").text(order.shippedDate ? formatDate(order.shippedDate) : "Chưa giao");
+                $("#statusName").text(order.statusName);
+                $("#totalPrice").text(order.totalPrice.toLocaleString());
+
+                // Cập nhật danh sách sản phẩm
+                let html = "";
+                order.orderDetails.forEach(item => {
+                    html += `
+                        <tr>
+                            <td>
+                                <img src="/${item.imageName}" alt="${item.productName}" class="img-thumbnail" style="width: 80px; height: 80px;">
+                            </td>
+                            <td>${item.productName}</td>
+                            <td>${item.quantity}</td>
+                            <td>${item.unitPrice.toLocaleString()} VND</td>
+                        </tr>
+                    `;
+                });
+                $("#orderDetailsBody").html(html);
+            },
+            error: function () {
+                alert("Lỗi! Không thể tải chi tiết đơn hàng.");
+            }
+        });
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return "";
+        const date = new Date(dateString);
+        return date.toLocaleDateString("vi-VN");
+    }
+</script>

@@ -1,0 +1,147 @@
+﻿@{
+    Layout = "_LayoutProfile";
+    ViewData["Title"] = "Cập nhật thông tin người dùng";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/Account/userprofile.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<div class="user-info-right w-100">
+    <div id="profile-detail">
+        <div class="info-top" style="margin-left: 20px; margin-right: 20px;">
+            <h2 style="font-size: 18px; margin-bottom: 4px;">Hồ sơ của tôi</h2>
+        </div>
+
+        <div class="info-bot">
+            <form id="profileForm" class="wrapper_profile">
+                <input type="hidden" id="isDeleted" value="false" />
+                <input type="hidden" id="status" value="true" />
+                <input type="hidden" id="roleId" />
+
+                <div class="row-profile">
+                    <div class="label-profile">Tên đăng nhập</div>
+                    <div id="UserName"></div>
+                </div>
+
+                <div class="row-profile">
+                    <div class="label-profile">Tên đầy đủ</div>
+                    <div class="input_box_profile">
+                        <input type="text" id="FullName" placeholder="Tên đầy đủ" required>
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+
+                <div class="row-profile">
+                    <div class="label-profile">Giới tính</div>
+                    <div>
+                        <label><input type="radio" name="Gender" value="true" id="genderMale" required> Nam</label>
+                        <label style="margin-left: 90px;"><input type="radio" name="Gender" value="false" id="genderFemale" required> Nữ</label>
+                    </div>
+                </div>
+
+                <div class="row-profile">
+                    <div class="label-profile">Địa chỉ</div>
+                    <div class="input_box_profile">
+                        <input type="text" id="Address" placeholder="Địa chỉ" required>
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                </div>
+
+                <div class="row-profile">
+                    <div class="label-profile">Số điện thoại</div>
+                    <div class="input_box_profile">
+                        <input type="tel" id="Phone" placeholder="Số điện thoại" pattern="0\d{9}" required>
+                        <i class="fa-solid fa-phone"></i>
+                    </div>
+                </div>
+
+                <div class="row-profile">
+                    <div class="label-profile">Email</div>
+                    <div id="Email"></div>
+                </div>
+
+                <button type="submit" class="btn">Cập nhật</button>
+            </form>
+            <div id="profile-avatar" class="profile-avatar">
+                <div class="avatar">
+                    <img class="card-img img-fluid"
+                         style="object-fit: cover; aspect-ratio: 1/1; border-radius: 50%;" id="previewImage">
+                    <input type="file" readonly id="imageInput" name="image" hidden>
+                </div>
+                <div class="btn-change-avatar">
+                    <label for="imageInput">Thay đổi</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(document).ready(function () {
+        function getUserIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("userId");
+        }
+
+        const userId = getUserIdFromUrl();
+        if (!userId) {
+            alert("Không tìm thấy ID người dùng!");
+            return;
+        }
+
+        $.ajax({
+            url: `https://localhost:7161/api/Users/${userId}`,
+            type: "GET",
+            success: function (data) {
+                if (data) {
+                    $("#UserName").text(data.userName);
+                    $("#FullName").val(data.fullName);
+                    $("#Address").val(data.address);
+                    $("#Phone").val(data.phone);
+                    $("#Email").text(data.email);
+                    $("#roleId").val(data.roleId);
+                    //$("#password").val(data.password);
+
+                    $(data.gender ? "#genderMale" : "#genderFemale").prop("checked", true);
+                }
+            },
+            error: function () {
+                alert("Không thể tải dữ liệu người dùng.");
+            }
+        });
+
+        $("#profileForm").submit(function (event) {
+            event.preventDefault();
+
+            const updatedData = {
+                userId: userId,
+                userName: $("#UserName").text(),
+                email: $("#Email").text(),
+                fullName: $("#FullName").val(),
+                address: $("#Address").val(),
+                phone: $("#Phone").val(),
+                gender: $("input[name='Gender']:checked").val() === "true",
+                //passWord: $("#password").val(),
+                roleId: $("#roleId").val(),
+                status: $("#status").val() === "true",
+                isDeleted: $("#isDeleted").val() === "true"
+            };
+
+            $.ajax({
+                url: `https://localhost:7161/api/Users/${userId}`,
+                type: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify(updatedData),
+                success: function () {
+                    Swal.fire("Thành công", "Cập nhật thành công!", "success");
+                },
+                error: function (xhr) {
+                    console.error("Lỗi cập nhật:", xhr.responseText);
+                    Swal.fire("Lỗi", "Cập nhật thất bại!", "error");
+                }
+            });
+        });
+    });
+</script>

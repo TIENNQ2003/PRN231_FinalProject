@@ -1,0 +1,164 @@
+﻿@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    Layout = "_LayoutProfile";
+}
+
+<head>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<style>
+    .order {
+        border: dashed 1px black;
+        padding: 40px 40px;
+        margin-top: 20px;
+    }
+
+    .order-title {
+        
+        padding:10px 10px;
+        font-weight: 600;
+    }
+
+    .view-detail {
+        display: flex;
+        justify-content: right;
+    }
+
+        .view-detail a {
+            color: #b30707;
+            transition: .5s;
+        }
+
+            .view-detail a:hover {
+                color: var(--main-color-2);
+                cursor: pointer;
+            }
+</style>
+
+<div class="user-info-right w-100">
+    <div class="info-top" style="margin-left: 20px; padding-left: 0; margin-right: 20px;">
+        <h2 style="font-size: 18px; margin-bottom: 4px;">Đơn hàng của tôi</h2>
+    </div>
+
+    <div class="info-bot">
+        <div id="orderList" class="my-order-section w-100" style="margin-left: 20px; margin-right: 20px; margin-top: 4px;">
+            <!-- Danh sách đơn hàng sẽ được load ở đây -->
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        const userId = getUserIdFromUrl();
+        console.log("User ID:", userId);
+        if (!userId) {
+            alert("Không tìm thấy ID người dùng!");
+            return;
+        }
+        loadOrders(userId);
+    });
+    function getUserIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("userId");
+    }
+    function loadOrders(userId) {
+        $.ajax({
+            url: `https://localhost:7161/api/Orders/GetUserOrders/${userId}`,
+            type: "GET",
+            contentType: "application/json",
+            success: function (orders) {
+                let html = "";
+                orders.forEach(order => {
+                    html += `
+                        <div class="order">
+                            <div class="view-detail" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                                <div>
+                                    <h1 class="m-0 text-black font-weight-semi-bold">
+                                        <span class="shop-name font-weight-bold border px-3 mr-1">Tratie</span>Shop
+                                    </h1>
+                                </div>
+                                <div>
+                                    <a class="btn" href="/User/MyOrderDetail?id=${order.orderId}">Xem chi tiết</a>
+                                </div>
+                            </div>
+                            <table>
+                                <tr><td class="order-title">Mã hóa đơn:</td><td>${order.orderId}</td></tr>
+                                <tr><td class="order-title">Ngày đặt hàng:</td><td>${order.orderDate}</td></tr>
+                                <tr><td class="order-title">Trạng thái:</td><td id="order-status-${order.orderId}">${order.statusName}</td></tr>
+                                <tr><td class="order-title">Địa chỉ nhận hàng:</td><td>${order.deliverAddress}</td></tr>
+                                <tr><td class="order-title">Tổng thanh toán:</td><td>${order.totalPrice.toLocaleString()}</td></tr>
+                            </table>
+                    `;
+
+                    if (order.statusId == 1) {
+                        html += `<button id="accept-btn-${order.orderId}" onclick="acceptOrder(${order.orderId})" class="btn btn-primary">Xác nhận nhận hàng</button>`;
+                    } else if (order.statusId == 0) {
+                        html += `<button id="cancel-btn-${order.orderId}" onclick="cancelOrder(${order.orderId})" class="btn btn-danger">Hủy đơn hàng</button>`;
+                    }
+
+                    html += `</div>`;
+                });
+                $("#orderList").html(html);
+            },
+            error: function () {
+                $("#orderList").html("<p>Không thể tải danh sách đơn hàng.</p>");
+            }
+        });
+    }
+
+    function acceptOrder(orderId) {
+        swal({
+            title: "Bạn có muốn xác nhận nhận hàng?",
+            icon: "warning",
+            buttons: ["Hủy", "Đồng ý"],
+            dangerMode: true
+        }).then((confirm) => {
+            if (confirm) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Orders/${orderId}`,
+                    type: "PUT",
+                    contentType: "application/json",
+                    data: JSON.stringify({ orderId: orderId, statusId: 2 }),
+                    success: function () {
+                        swal("Xác nhận thành công!", { icon: "success" });
+                        $(`#order-status-${orderId}`).text("Giao hàng thành công");
+                        $(`#accept-btn-${orderId}`).remove();
+                        loadOrders(userId);
+                    },
+                    error: function () {
+                        swal("Lỗi! Không thể xác nhận đơn hàng.", { icon: "error" });
+                    }
+                });
+            }
+        });
+    }
+
+    function cancelOrder(orderId) {
+        swal({
+            title: "Bạn có muốn hủy đơn hàng?",
+            icon: "warning",
+            buttons: ["Hủy", "Đồng ý"],
+            dangerMode: true
+        }).then((confirm) => {
+            if (confirm) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Orders/${orderId}`,
+                    type: "PUT",
+                    contentType: "application/json",
+                    data: JSON.stringify({ orderId: orderId, statusId: 3 }),
+                    success: function () {
+                        swal("Đơn hàng đã bị hủy!", { icon: "success" });
+                        $(`#order-status-${orderId}`).text("Đã hủy");
+                        $(`#cancel-btn-${orderId}`).remove();
+                        loadOrders(userId);
+                    },
+                    error: function () {
+                        swal("Lỗi! Không thể hủy đơn hàng.", { icon: "error" });
+                    }
+                });
+            }
+        });
+    }
+</script>

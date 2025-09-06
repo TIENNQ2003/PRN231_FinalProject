@@ -1,0 +1,56 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg p-4">
+        <h2 class="text-center text-primary">🛒 Chi tiết đơn hàng #@Model.OrderId</h2>
+        <hr>
+
+        <div class="row">
+            <div class="col-md-8">
+                <h4>Thông tin đơn hàng</h4>
+                <p><strong>Ngày đặt hàng:</strong> @Model.OrderDate.ToString("dd/MM/yyyy")</p>
+                <p><strong>Trạng thái:</strong> @Model.StatusName</p>
+                <p><strong>Tổng giá:</strong> @Model.TotalPrice VND</p>
+
+                <h4 class="mt-4">Sản phẩm trong đơn hàng</h4>
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Tên Sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Giá</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td><img src="@item.ImageName" width="50" height="50" alt="Sản phẩm"></td>
+                                <td>@item.ProductName</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice VND</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-4">
+                <h4>Thông tin người nhận</h4>
+                <p><strong>Tên:</strong> @Model.ReceiverName</p>
+                <p><strong>Số điện thoại:</strong> @Model.Phone</p>
+                <p><strong>Địa chỉ:</strong> @Model.DeliverAddress</p>
+
+                <h4 class="mt-4">Trạng thái đơn hàng</h4>
+                <p><strong>Trạng thái hiện tại:</strong> <span class="badge bg-info">@Model.StatusName</span></p>
+                <a href="/Orders/UpdateStatus?orderId=@Model.OrderId&status=2" class="btn btn-warning">Chờ xử lý</a>
+                <a href="/Orders/UpdateStatus?orderId=@Model.OrderId&status=3" class="btn btn-primary">Chuẩn bị hàng</a>
+                <a href="/Orders/UpdateStatus?orderId=@Model.OrderId&status=4" class="btn btn-info">Đang giao</a>
+                <a href="/Orders/UpdateStatus?orderId=@Model.OrderId&status=5" class="btn btn-success">Hoàn thành</a>
+            </div>
+        </div>
+    </div>
+</div>

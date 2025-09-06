@@ -1,0 +1,162 @@
+﻿/* Cấu hình màu nền cho toàn bộ trang */
+body {
+    background-color: #f0f0f0; /* Màu nền xám cho toàn bộ trang */
+    margin-top: 60px; /* Đảm bảo nội dung không bị che bởi header */
+}
+
+/* Cấu hình cho container chính */
+.container-user {
+    display: flex;
+    margin-left: auto;
+    margin-right: auto;
+    width: 1220px;
+}
+
+.container-profile {
+    display: flex;
+    flex: 1 1 auto;
+    background-color: #f9f9f9; /* Nền màu sáng cho phần dưới header */
+    padding: 20px 16% 50px;
+   
+    min-height: calc(100vh - 80px); /* Đảm bảo phần dưới chiếm toàn bộ không gian còn lại, trừ header */
+}
+
+/* Thanh menu bên trái */
+.user-info-left {
+    width: 280px; /* Điều chỉnh chiều rộng của thanh menu */
+    background-color: #fff; /* Màu nền của thanh menu */
+    box-shadow: 2px 0px 5px rgba(0,0,0,0.1); /* Tạo bóng cho thanh bên trái */
+    padding-top: 20px; /* Khoảng cách từ trên cùng */
+    padding-left: 20px; /* Khoảng cách từ cạnh trái */
+    position: fixed; /* Đảm bảo nó không bị cuộn theo trang */
+    top: 60px; /* Để tránh bị đè lên bởi header */
+    left: 0;
+    height: calc(100vh - 60px); /* Chiếm toàn bộ chiều cao dưới header */
+    z-index: 10; /* Đảm bảo thanh menu không bị đè lên */
+    overflow-y: auto; /* Cho phép cuộn nội dung trong menu khi cần */
+}
+
+/* Nội dung chính sẽ được đẩy sang phải */
+.user-info-right {
+    background-color: #fff;
+    margin-left: 300px; /* Đẩy nội dung chính qua bên phải để tránh bị đè lên thanh menu */
+    width: calc(100% - 300px); /* Chiếm phần còn lại của chiều rộng */
+    min-height: calc(100vh - 80px); /* Đảm bảo phần nội dung chiếm toàn bộ không gian còn lại */
+    padding: 20px;
+    margin-top: -100px;
+    overflow-y: auto; /* Cho phép cuộn nội dung khi cần */
+}
+
+/* Các phần trong menu */
+.info-top {
+    display: flex;
+    font-size: 16px;
+    align-items: center;
+    padding: 10px 16px 16px;
+    border-bottom: 1px solid #968c92;
+    height: 82px;
+}
+
+.icon-user {
+    font-size: 40px;
+    margin-right: 10px;
+}
+
+.info-username {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.info-name > a {
+    color: #968c92;
+    text-decoration: none;
+}
+
+.info-bot {
+    padding: 16px 0 24px;
+    display: flex;
+}
+
+    .info-bot .info-task {
+        list-style: none;
+        margin-bottom: 16px;
+        padding: 4px;
+    }
+
+        .info-bot .info-task a {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: black;
+        }
+
+            .info-bot .info-task a:hover {
+                color: red;
+            }
+
+.info-task a > div {
+    min-width: 30px;
+}
+
+.info-task i {
+    font-size: 20px;
+    /* Cấu hình cho header */
+    .navbar
+
+{
+    background-color: white;
+    border-bottom: 1px solid #e7e7e7;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    position: fixed; /* Giữ header cố định */
+    top: 0; /* Đảm bảo nó nằm ở trên cùng */
+    left: 0; /* Cố định bên trái */
+    width: 100%; /* Chiếm toàn bộ chiều rộng */
+    z-index: 100; /* Đảm bảo header luôn nằm trên các phần tử khác */
+    padding: 10px 0; /* Khoảng cách padding để header có không gian */
+}
+
+/* Điều chỉnh cho nội dung chính, đẩy xuống dưới header */
+.container-fluid.bg-gray {
+    padding-top: 120px; /* Cung cấp đủ không gian cho phần header */
+}
+
+/* Các nút và thanh tìm kiếm */
+.input-group {
+    width: 100%;
+}
+
+.input-group-text {
+    background-color: #f0f0f0;
+}
+
+.navbar-toggler {
+    border-color: #ddd;
+}
+
+.nav-item a {
+    color: #333;
+    padding: 10px 15px;
+    font-size: 14px;
+}
+
+    .nav-item a:hover {
+        color: #e91e63;
+    }
+
+/* Bố cục footer */
+.footer {
+    background-color: #f8f9fa;
+    padding: 20px 0;
+    text-align: center;
+}
+
+    .footer a {
+        text-decoration: none;
+        color: #007bff;
+    }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }

@@ -1,0 +1,82 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <h2 class="mt-4">Danh sách vai trò</h2>
+    <a href="/RoleManagement/Create" class="btn btn-success mb-3">➕ Thêm mới vai trò</a>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>ID Vai Trò</th>
+                <th>Tên Vai Trò</th>
+                <th>Trạng Thái</th>
+                <th>Hành Động</th>
+            </tr>
+        </thead>
+        <tbody id="roleTableBody">
+            <!-- Dữ liệu sẽ được tải ở đây -->
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        loadRoles(); // Tải danh sách vai trò khi trang tải
+    });
+
+    function loadRoles() {
+        $.ajax({
+            url: "https://localhost:7161/api/Roles",
+            type: "GET",
+            contentType: "application/json",
+            success: function (roles) {
+                $("#roleTableBody").empty();
+                $.each(roles, function (index, role) {
+                    $("#roleTableBody").append(`
+                        <tr>
+                            <td>${role.roleId}</td>
+                            <td>${role.roleName}</td>
+                            <td>${role.status ? "Hoạt động" : "Không hoạt động"}</td>
+                            <td>
+                                <a href="/RoleManagement/Update?id=${role.roleId}" class="btn btn-primary btn-sm">✏ Chỉnh sửa</a>
+                                <button class="btn btn-danger btn-sm" onclick="deleteRole(${role.roleId})">🗑 Xóa</button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Không thể tải danh sách vai trò.", "error");
+            }
+        });
+    }
+
+    function deleteRole(roleId) {
+        swal({
+            title: "Bạn có chắc chắn?",
+            text: "Bạn sẽ không thể khôi phục vai trò này!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Roles/${roleId}`,
+                    type: "DELETE",
+                    success: function () {
+                        swal("🎉 Thành công", "Vai trò đã được xóa!", "success").then(() => {
+                            loadRoles(); // Làm mới danh sách
+                        });
+                    },
+                    error: function () {
+                        swal("❌ Lỗi", "Không thể xóa vai trò.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

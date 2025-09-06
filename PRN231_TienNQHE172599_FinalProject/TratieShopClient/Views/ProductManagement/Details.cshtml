@@ -1,0 +1,201 @@
+﻿@model TratieShopClient.Controllers.ProductDetailsViewModel
+@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Chi tiết sản phẩm</h2>
+
+    <form id="editProductForm" method="post" action="/Product/UpdateProduct" enctype="multipart/form-data">
+        <input type="hidden" name="ProductId" value="@Model.Product.ProductId" />
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text" class="form-control" name="ProductName" value="@Model.Product.ProductName">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Danh mục</label>
+                    <select class="form-control" name="CategoryId">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.CategoryId" selected="@(category.CategoryId == Model.Product.CategoryId ? "selected" : null)">
+                                @category.CategoryName
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giá</label>
+                    <input type="number" class="form-control" name="UnitPrice" value="@Model.Product.UnitPrice">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number" class="form-control" name="UnitinStock" value="@Model.Product.UnitinStock">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" name="Description">@Model.Product.Description</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giảm giá (%)</label>
+                    <input type="number" class="form-control" name="Discount" value="@Model.Product.Discount">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select class="form-control" name="Status">
+                        <option value="true" selected="@(Model.Product.Status == true ? "selected" : null)">Hoạt động</option>
+                        <option value="false" selected="@(Model.Product.Status == false ? "selected" : null)">Ngừng kinh doanh</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mt-4">Hình ảnh sản phẩm</h4>
+        <div class="row">
+            @foreach (var image in Model.Product.ProductImages)
+            {
+                <div class="col-md-3">
+                    <img style="width:255px;height:255px;" id="preview-@image.ImageId" src="@("/"+image.ImageUrl)" class="img-thumbnail" alt="Ảnh sản phẩm">
+                    <input type="file" class="form-control mt-2" name="ProductImages" onchange="previewImage(this, '@image.ImageId')" data-default-src="@("/"+image.ImageUrl)">
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4">Cập nhật sản phẩm</button>
+        <button type="button" class="btn btn-danger mt-4" id="deleteProductBtn">Xóa sản phẩm</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("input[type='file']").forEach(input => {
+            input.addEventListener("change", function () {
+                previewImage(this, this.getAttribute("data-default-src"));
+            });
+        });
+    });
+
+    function previewImage(input, imageId) {
+        let file = input.files[0];
+        if (!file) {
+            document.getElementById("preview-" + imageId).src = input.getAttribute("data-default-src");
+            return;
+        }
+
+        let reader = new FileReader();
+        reader.onload = function (e) {
+            document.getElementById("preview-" + imageId).src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $("#editProductForm").submit(function (event) {
+            event.preventDefault();
+            updateProduct();
+        });
+        $("#deleteProductBtn").click(function () {
+            deleteProduct();
+        });
+    });
+
+    function updateProduct() {
+        let productId = $("input[name='ProductId']").val();
+        let productData = {
+            productId: productId,
+            productName: $("input[name='ProductName']").val(),
+            categoryId: $("select[name='CategoryId']").val(),
+            unitPrice: $("input[name='UnitPrice']").val(),
+            unitInStock: $("input[name='UnitinStock']").val(),
+            description: $("textarea[name='Description']").val(),
+            discount: $("input[name='Discount']").val(),
+            status: $("select[name='Status']").val() === "true",
+            isDeleted: false,
+            productImages: []
+        };
+
+        $("input[name='ProductImages']").each(function () {
+            if (this.files[0]) {
+                let imgId = $(this).prev("img").attr("id"); // Lấy ID của ảnh xem trước
+                let imageId = imgId ? imgId.replace("preview-", "") : null; // Trích xuất imageId
+
+                productData.productImages.push({
+                    imageId: imageId,
+                    imageUrl: this.files[0].name
+                });
+            }
+        });
+        console.log("Product Data:", JSON.stringify(productData, null, 2));
+        $.ajax({
+            url: `https://localhost:7161/api/Products/${productId}`,
+            method: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(productData),
+            success: function (response) {
+                swal("🎉 Thành công", "Cập nhật sản phẩm thành công!", "success").then(() => {
+                    uploadUpdatedImages(productId);
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Có lỗi khi cập nhật sản phẩm.", "error");
+            }
+        });
+    }
+
+    function uploadUpdatedImages(productId) {
+        let imageFormData = new FormData();
+        $("input[name='ProductImages']").each(function () {
+            if (this.files[0]) {
+                imageFormData.append("files", this.files[0]);
+            }
+        });
+
+        if (imageFormData.has("files")) {
+            $.ajax({
+                url: `/ProductManagement/UploadImages/${productId}`,
+                method: "POST",
+                data: imageFormData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                },
+                error: function () {
+                }
+            });
+        }
+    }
+    function deleteProduct() {
+        let productId = $("input[name='ProductId']").val();
+
+        swal({
+            title: "Bạn có chắc chắn?",
+            text: "Sau khi xóa, bạn sẽ không thể khôi phục sản phẩm này!",
+            icon: "warning",
+            buttons: ["Hủy", "Xóa"],
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Products/${productId}`,
+                    method: "DELETE",
+                    success: function () {
+                        swal("🎉 Thành công", "Sản phẩm đã bị xóa!", "success")
+                            .then(() => {
+                                window.location.href = "/ProductManagement/ProductList"; 
+                            });
+                    },
+                    error: function () {
+                        swal("❌ Lỗi", "Không thể xóa sản phẩm.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

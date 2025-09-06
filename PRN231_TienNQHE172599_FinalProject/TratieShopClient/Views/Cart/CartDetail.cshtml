@@ -1,0 +1,295 @@
+﻿<head>
+    <link rel="stylesheet" href="~/css/Products/ProductDetails.css" />
+    <link rel="stylesheet" href="~/css/Products/ProductList.css" />
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+
+<style>
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        background-color: var(--secondary);
+        padding: 8px;
+    }
+</style>
+
+<div style="font-size: 16px;" class="breadcrumb">
+    <a class="text-primary menu-item text-decoration-none me-2" href="/Home/HomePage">Trang chủ </a>
+    <i class="fa-solid fa-caret-right me-2 text-dark"></i>
+    <a class="text-decoration-none text-primary menu-item">Giỏ hàng</a>
+</div>
+
+<div style="margin-top: 1px !important;max-width: 1440px !important;" class="container px-3 my-5 clearfix">
+    <!-- Shopping cart table -->
+    <div class="card">
+        <h5 style="margin-top: 20px; margin-left: 20px;" class="mb-3">
+            <a asp-controller="ProductUser" asp-action="ProductList" class="text-body">
+                <i class="fas fa-long-arrow-alt-left me-2" style="color: black;"></i>Trở lại mua hàng
+            </a>
+        </h5>
+        <div class="card-header">
+            <h2>Giỏ hàng của bạn <span style="color: var(--main-color-2);font-weight: 700;"></span></h2>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered m-0">
+                    <thead>
+                        <tr>
+                            <th class="text-center py-4 px-2" style="min-width: 350px;">Sản phẩm</th>
+                            <th class="text-center py-4 px-2" style="width: 200px;">Đơn giá</th>
+                            <th class="text-center py-4 px-2" style="width: 120px;">Số lượng</th>
+                            <th class="text-center py-4 px-2" style="width: 130px;">Số tiền</th>
+                            <th class="text-center align-middle py-3 px-2" style="width: 100px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <style>
+            .submit-buy {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                position: -webkit-sticky; /* Safari */
+                position: sticky;
+                bottom: 0;
+                background: #eee;
+                border: 3px solid var(--secondary);
+                height: 100px;
+                padding: 5px 32px;
+                border-radius: 5px;
+                background-color: #fff;
+            }
+
+            .delete-many {
+                cursor: pointer;
+                transition: .5s;
+            }
+
+                .delete-many:hover {
+                    color: var(--primary);
+                    transition: .5s;
+                }
+        </style>
+
+        <form id="form_checkout" style="position: -webkit-sticky; position: sticky; bottom: 0;" asp-controller="Cart" asp-action="CartContact" method="post">
+        </form>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        function getUserIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("userId");
+        }
+
+        const userId = getUserIdFromUrl();
+        if (!userId) {
+            alert("Không tìm thấy ID người dùng!");
+            return;
+        }
+
+        function loadCart() {
+            $.ajax({
+                url: `https://localhost:7161/api/Carts?userId=${userId}`,
+                type: "GET",
+                success: function (data) {
+                    let totalPrice = 0;
+                    let html = "";
+                    let htmlFormCheckOut = "";
+                    let numItems = 0;
+
+                    data.forEach(cart => {
+                        let price = cart.product.unitPrice * (100 - cart.product.discount) / 100;
+                        let totalItemPrice = price * cart.quantity;
+                        totalPrice += totalItemPrice;
+                        numItems += cart.quantity;
+
+                        html += `
+                            <tr id="pid-${cart.cartId}">
+                                <td class="p-2">
+                                    <div class="media d-flex align-items-center">
+                                        <img style="width: 80px; margin-right: 20px;" src="/${cart.product.productImages.imageUrl}" class="d-block ui-bordered mr-4" alt="">
+                                        <div class="media-body">
+                                            <a style="font-weight: 600;" asp-page="/ProductUser/ProductDetail" class="d-block text-dark text-decoration-none">${cart.product.productName}</a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center font-weight-semibold align-middle p-2">
+                                    <div style="text-decoration: line-through; font-size: 12px;opacity: 0.8;margin-right: 8px" class="old-price">
+                                        ₫ ${Math.round(cart.product.unitPrice).toLocaleString()}
+                                    </div>
+                                    <div style="font-weight: 600; font-size: 20px; margin: 0" class="new-price">
+                                        ₫ ${Math.round(price).toLocaleString()}
+                                    </div>
+                                </td>
+                                <td class="align-middle p-4">
+                                    <div class="counter justify-content-center" pid="${cart.productId}">
+                                        <button class="quantity-button minus" type="button">
+                                            <i class="fa-solid fa-minus"></i>
+                                        </button>
+                                        <input class="quantity-input" name="quantity" type="text" value="${cart.quantity}">
+                                        <button class="quantity-button plus" type="button">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="text-center font-weight-semibold align-middle p-4">
+                                    <input style="text-align: center;border: none; outline: none; cursor: unset" type="text" readonly class="total" name="total"
+                                        price="${Math.round(totalItemPrice)}"
+                                        value="${Math.round(totalItemPrice).toLocaleString()} ₫">
+                                    <input type="hidden" name="unitprice" class="sale-price" value="${Math.round(price)}">
+                                </td>
+                                <td class="text-center align-middle px-1">
+                                    <div style="font-size: 20px;">
+                                        <div class="icon-delete text-primary" style="color: var(--primary); cursor: pointer" onclick="onDeleteItem(${cart.cartId})">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    htmlFormCheckOut += `
+                        <input type="hidden" name="Service" value="checkout">
+                        <div class="submit-buy">
+                            <div id="number-of-selected" style="font-family: sans-serif">
+                                Tổng thanh toán (${numItems} sản phẩm):
+                            </div>
+                            <div class="summary-price" id="summary-price">
+                                ${totalPrice.toLocaleString()} ₫
+                            </div>
+                            <button type="button" id="btn_checkout" class="buy-cart btn btn-primary" onclick="check_checkout()">
+                                Mua hàng
+                            </button>
+                        </div>
+                        <input type="hidden" name="totalPrice" id="totalPrice" value="${totalPrice}">
+                    `;
+
+                    $("#form_checkout").html(htmlFormCheckOut);
+                    $("#cart-body").html(html);
+                    $("#summary-price").text(totalPrice.toLocaleString() + " ₫");
+                    $("#totalPrice").val(totalPrice);
+                    $("#number-of-selected").text(`Tổng thanh toán (${numItems} sản phẩm):`);
+                },
+                error: function () {
+                    alert("Lỗi khi tải giỏ hàng!");
+                }
+            });
+        }
+
+        function calculateTotal() {
+            let totalPrice = 0;
+            let totalItems = 0;
+
+            $(".total").each(function () {
+                let itemPrice = parseInt($(this).attr("price"));
+                totalPrice += itemPrice;
+            });
+
+            $(".quantity-input").each(function () {
+                totalItems += parseInt($(this).val());
+            });
+
+            $("#summary-price").text(totalPrice.toLocaleString() + " ₫");
+            $("#totalPrice").val(totalPrice);
+            $("#number-of-selected").text(`Tổng thanh toán (${totalItems} sản phẩm):`);
+        }
+
+        $(document).on("click", ".quantity-button", function () {
+            let $input = $(this).siblings(".quantity-input");
+            let quantity = parseInt($input.val());
+            let productId = $(this).closest(".counter").attr("pid");
+            let unitPrice = parseInt($(this).closest("tr").find(".sale-price").val());
+            let cartId = $(this).closest("tr").attr("id").split("-")[1]; // Giả sử ID của <tr> có dạng pid-{cartId}
+
+            if ($(this).hasClass("plus")) {
+                quantity++;
+            } else if ($(this).hasClass("minus") && quantity > 1) {
+                quantity--;
+            }
+
+            $input.val(quantity);
+            let totalItemPrice = quantity * unitPrice;
+
+            $(this).closest("tr").find(".total").attr("price", totalItemPrice);
+            $(this).closest("tr").find(".total").val(totalItemPrice.toLocaleString() + " ₫");
+
+            updateCart(cartId, productId, quantity, totalItemPrice);
+            calculateTotal();
+        });
+
+        $(document).on("click", ".icon-delete", function () {
+            var id = $(this).closest("tr").attr("id").split("-")[1]; // Lấy cartId từ ID của tr
+
+            swal({
+                title: "Xóa sản phẩm khỏi giỏ hàng?",
+                text: "Sau khi xóa, sản phẩm sẽ không còn trong giỏ hàng",
+                icon: "warning",
+                buttons: ["Hủy", "Xóa"],
+                dangerMode: true
+            }).then((willDelete) => {
+                if (willDelete) {
+                    $.ajax({
+                        url: `https://localhost:7161/api/Carts/${id}`,
+                        type: "DELETE",
+                        success: function () {
+                            loadCart();  // Tải lại giỏ hàng sau khi xóa sản phẩm
+                        },
+                        error: function () {
+                            swal("Lỗi khi xóa sản phẩm!", "", "error");
+                        }
+                    });
+                }
+            });
+        });
+
+        function updateCart(cartId, productId, quantity, price) {
+            var cart = {
+                cartId: cartId, // Thêm cartId vào dữ liệu gửi đi
+                productId: productId,
+                quantity: quantity,
+                price: price,
+            };
+            console.log('cartId' + cartId);
+            console.log('cartId' + productId);
+            console.log('cartId' + quantity);
+            console.log('cartId' + price);
+            $.ajax({
+                url: `https://localhost:7161/api/Carts/${cartId}`,
+                type: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify(cart),
+                success: function () {
+                    loadCart();
+                },
+                error: function () {
+                    alert("Lỗi khi cập nhật giỏ hàng!");
+                }
+            });
+        }
+        $(document).on("click", "#btn_checkout", function () {
+            swal({
+                title: "Bạn có chắc chắn muốn thanh toán?",
+                text: "Sau khi thanh toán, bạn sẽ không thể thay đổi giỏ hàng.",
+                icon: "warning",
+                buttons: ["Hủy", "Thanh toán"],
+                dangerMode: true
+            }).then((willCheckout) => {
+                if (willCheckout) {
+                    $("#form_checkout").submit(); 
+                }
+            });
+        });
+
+        loadCart();
+    });
+</script>

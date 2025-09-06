@@ -1,0 +1,182 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+<div class="container mt-4">
+    <h2 class="mb-3">Thêm sản phẩm mới</h2>
+    <form id="addProductForm">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text" class="form-control" id="productName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Danh mục</label>
+                    <select class="form-control" id="categoryId"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giá</label>
+                    <input type="number" class="form-control" id="unitPrice" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number" class="form-control" id="unitInStock" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" id="description"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Giảm giá (%)</label>
+                    <input type="number" class="form-control" id="discount">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select class="form-control" id="status">
+                        <option value="true">Hoạt động</option>
+                        <option value="false">Ngừng kinh doanh</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <h4 class="mt-4">Hình ảnh sản phẩm</h4>
+        <div class="row" id="imageContainer">
+            <div class="col-md-3">
+                <img id="preview-1"  class="img-thumbnail" style="width: 150px; height: 150px;">
+                <input type="file" class="form-control mt-2 image-upload" data-id="1">
+            </div>
+            <div class="col-md-3">
+                <img id="preview-2" class="img-thumbnail" style="width: 150px; height: 150px;">
+                <input type="file" class="form-control mt-2 image-upload" data-id="2">
+            </div>
+            <div class="col-md-3">
+                <img id="preview-3"class="img-thumbnail" style="width: 150px; height: 150px;">
+                <input type="file" class="form-control mt-2 image-upload" data-id="3">
+            </div>
+            <div class="col-md-3">
+                <img id="preview-4"  class="img-thumbnail" style="width: 150px; height: 150px;">
+                <input type="file" class="form-control mt-2 image-upload" data-id="4">
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary mt-4" id="submitBtn">Thêm sản phẩm</button>
+    </form>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script>
+    $(document).ready(function () {
+        fetchCategories();
+
+        // Xử lý hiển thị ảnh khi chọn file
+        $(".image-upload").on("change", function () {
+            let id = $(this).data("id");
+            let file = this.files[0];
+            if (file) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    $("#preview-" + id).attr("src", e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Gửi sản phẩm
+        $("#submitBtn").click(function () {
+            submitProduct();
+        });
+    });
+
+    function fetchCategories() {
+        $.ajax({
+            url: "https://localhost:7161/api/Categories",
+            method: "GET",
+            dataType: "json",
+            success: function (data) {
+                let categorySelect = $("#categoryId");
+                categorySelect.empty();
+                $.each(data, function (index, category) {
+                    categorySelect.append(`<option value="${category.categoryId}">${category.categoryName}</option>`);
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error("Lỗi khi tải danh mục: ", error);
+            }
+        });
+    }
+
+    function submitProduct() {
+        const ProductName = $("#productName").val();
+        const CategoryId = $("#categoryId").val();
+        const UnitPrice = $("#unitPrice").val();
+        const UnitInStock = $("#unitInStock").val();
+        const Description = $("#description").val();
+        const Discount = $("#discount").val();
+        let ProductImages = [];
+
+        $(".image-upload").each(function () {
+            if (this.files[0]) {
+                ProductImages.push({
+                    ImageUrl: this.files[0].name
+                });
+            }
+        });
+
+        var productData = {
+            productName: ProductName,
+            categoryId: CategoryId,
+            unitPrice: UnitPrice,
+            unitInStock: UnitInStock,
+            isDeleted: false,
+            status: $("#status").val() === "true",
+            description: Description,
+            discount: Discount,
+            productImages: ProductImages,
+        };
+        console.log("Product Data:", JSON.stringify(productData, null, 2));
+        // Gửi dữ liệu sản phẩm
+        $.ajax({
+            url: "https://localhost:7161/api/Products", // Đảm bảo URL đúng
+            method: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(productData),
+            success: function (response) {
+                swal("🎉 Thành công", "Thêm sản phẩm thành công!", "success").then(() => {
+                    console.log(`productId`+response);
+                    uploadImagesMVC(response); // Gửi ảnh lên server MVC
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Có lỗi khi thêm sản phẩm.", "error");
+            }
+        });
+    }
+
+    function uploadImagesMVC(productId) {
+        let imageFormData = new FormData();
+
+        // Thêm tất cả ảnh vào FormData
+        $(".image-upload").each(function () {
+            if (this.files[0]) {
+                imageFormData.append("files", this.files[0]);
+            }
+        });
+
+        // Gửi ảnh lên controller MVC
+        $.ajax({
+            url: `/ProductManagement/UploadImages/${productId}`,  // Đảm bảo URL chính xác
+            method: "POST",
+            data: imageFormData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+            },
+            error: function (xhr) {
+                
+            }
+        });
+    }
+</script>

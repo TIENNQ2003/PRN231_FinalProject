@@ -1,0 +1,82 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <h2 class="mt-4">Category List</h2>
+    <a href="/CategoryManagement/Create" class="btn btn-success mb-3">➕ Add New Category</a>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Category ID</th>
+                <th>Category Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="categoryTableBody">
+            <!-- Data will be loaded here -->
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        loadCategories(); // Load all categories on page load
+    });
+
+    function loadCategories() {
+        $.ajax({
+            url: "https://localhost:7161/api/Categories",
+            type: "GET",
+            contentType: "application/json",
+            success: function (categories) {
+                $("#categoryTableBody").empty();
+                $.each(categories, function (index, category) {
+                    $("#categoryTableBody").append(`
+                        <tr>
+                            <td>${category.categoryId}</td>
+                            <td>${category.categoryName}</td>
+                            <td>${category.status ? "Active" : "Inactive"}</td>
+                            <td>
+                                <a href="/CategoryManagement/Update?id=${category.categoryId}" class="btn btn-primary btn-sm">✏ Edit</a>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCategory(${category.categoryId})">🗑 Delete</button>
+                            </td>
+                        </tr>
+                    `);
+                });
+            },
+            error: function () {
+                swal("❌ Error", "Failed to load categories.", "error");
+            }
+        });
+    }
+
+    function deleteCategory(categoryId) {
+        swal({
+            title: "Are you sure?",
+            text: "You will not be able to recover this category!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Categories/${categoryId}`,
+                    type: "DELETE",
+                    success: function () {
+                        swal("🎉 Success", "Category deleted successfully!", "success").then(() => {
+                            loadCategories(); // Refresh list
+                        });
+                    },
+                    error: function () {
+                        swal("❌ Error", "Failed to delete category.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

@@ -1,0 +1,192 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CustomerSite.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/font-awesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/font-awesome/css/all.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Account/_LayoutProfile.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container row">
+                <a asp-page="/Index" class="text-decoration-none col-2">
+                    <h1 class="m-0 text-black font-weight-semi-bold"><span class="shop-name font-weight-bold border px-3 mr-1">Tratie</span>Shop</h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div style="margin-left:20px" class="col-4 navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-controller="Home" asp-action="HomePage">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-action="ProductList" asp-controller="ProductUser">Sản phẩm</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="text-primary nav-link text-dark" asp-action="ProductList" asp-controller="ProductUser">Về chúng tôi</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="search-and-cart" class="col-3 align-content-center">
+                    <div class="row">
+                        <form class="col-8" action="">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Tìm kiếm ">
+                                <div class="input-group-append">
+                                    <span class="h-100 input-group-text bg-transparent text-primary">
+                                        <i class="fa fa-search"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div id="cartContact" class="col-4 text-right">
+
+                        </div>
+                    </div>
+                </div>
+
+                <div id="accountMenu" class="col-2 text-black text-end text-decoration-none"></div>
+            </div>
+        </nav>
+    </header>
+    <div class="container d-flex container-profile">
+        <div class="d-flex flex-column flex-shrink-0 p-3 bg-transparent" style="width: 280px;">
+            <div class="info-top">
+                <i class="fa-regular fa-circle-user icon-user"></i>
+                <div class="info-name">
+                    <div class="info-username" id="userProfileName">namcbgk28</div>
+                </div>
+            </div>
+            <div id="info-bot" class="info-bot">
+
+            </div>
+        </div>
+        <main role="main" class="py-3 d-flex" style="flex: 1 1 auto">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - CustomerSite - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            renderAccountMenu();
+        });
+
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function renderAccountMenu() {
+            const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+            const $menu = $("#accountMenu");
+            const $cartContact = $("#cartContact");
+            if (!token) {
+                $menu.html(`<a href="/User/Login" class="text-black text-end text-decoration-none">Đăng nhập</a>`);
+                $cartContact.html(` <a style="padding: 0.4rem 0.8rem;" href="/User/Login" class="btn-sm border text-decoration-none d-inline-block">
+    <i class="fas fa-shopping-cart text-primary"></i>
+    <span class="badge text-black fw-bold"></span>
+    </a>`)
+                return;
+            }
+            if (!token) {
+                $menu.html(`<a href="/User/Login" class="text-black text-end text-decoration-none">Đăng nhập</a>`);
+                return;
+            }
+
+            const payload = parseJwt(token);
+            if (!payload || !payload.sub) {
+                $menu.html(`<a href="/User/Login" class="text-black text-end text-decoration-none">Đăng nhập</a>`);
+                return;
+            }
+
+            const userId = payload.sub; // UserId
+            const username = payload.name || payload.unique_name || "Người dùng"; // Username hiển thị
+            const usernameElement = document.getElementById("userProfileName");
+            if (usernameElement) {
+                usernameElement.textContent = username;
+            }
+            $cartContact.html(` <a style="padding: 0.4rem 0.8rem;" href="/Cart/CartDetail/?userId=${userId}" class="btn-sm border text-decoration-none d-inline-block">
+             <i class="fas fa-shopping-cart text-primary"></i>
+             <span class="badge text-black fw-bold"></span>
+             </a>`)
+            $menu.html(`
+            <div class="dropdown">
+                <a class="dropdown-toggle text-black text-decoration-none" href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                    ${username}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                    <li><a class="dropdown-item" href="/User/Profile?userId=${userId}">Thông tin cá nhân</a></li>
+                    <li><a class="dropdown-item" href="/User/MyOrders?userId=${userId}">Đơn hàng của tôi</a></li>
+                    <li><a class="dropdown-item" href="/User/ChangePassword?userId=${userId}">Thay đổi mật khẩu</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="logout()">Đăng xuất</a></li>
+                </ul>
+            </div>
+`        );
+            const infoBotElement = $("#info-bot");
+            infoBotElement.html(`<ul class="list-info">
+        <li class="info-task">
+            <a href="/User/Profile?userId=${userId}">
+                <div>
+                    <i style="color: green;" class="fa-solid fa-user"></i>
+                </div>
+                Hồ sơ của tôi
+            </a>
+        </li>
+        <li class="info-task">
+            <a href="/User/ChangePassword?userId=${userId}">
+                <div>
+                    <i style="color:#ee4d2d;" class="fa-solid fa-key"></i>
+                </div>
+                Đổi mật khẩu
+            </a>
+        </li>
+        <li class="info-task">
+            <a href="/User/MyOrders?userId=${userId}">
+                <div>
+                    <img style="width: 25px;" src="https://down-vn.img.susercontent.com/file/f0049e9df4e536bc3e7f140d071e9078">
+                </div>
+                Đơn mua
+            </a>
+        </li>
+</ul>`);
+        }
+
+        function logout() {
+            localStorage.removeItem("token");
+            sessionStorage.removeItem("token");
+            window.location.href = "/user/login";
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

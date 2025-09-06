@@ -1,0 +1,79 @@
+﻿.container-user {
+    display: flex;
+    margin-left: auto;
+    margin-right: auto;
+    width: 1220px;
+    /* position: relative; */
+}
+
+.container-profile {
+    display: flex;
+    flex: 1 1 auto;
+    background-color: #f9f9f9;
+    padding: 20px 0% 50px;
+}
+
+.user-info-left {
+}
+
+.info-top {
+    display: flex;
+    font-size: 16px;
+    align-items: center;
+    padding: 10px 16px 16px;
+    border-bottom: 1px solid #968c92;
+    height: 82px;
+}
+
+.icon-user {
+    font-size: 40px;
+    margin-right: 10px;
+}
+
+.info-username {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.info-name > a {
+    color: #968c92;
+    text-decoration: none;
+}
+
+.info-bot {
+    padding: 16px 0 24px;
+    display: flex;
+}
+
+    .info-bot .info-task {
+        list-style: none;
+        margin-bottom: 16px;
+        padding: 4px;
+    }
+
+        .info-bot .info-task a {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: black;
+        }
+
+            .info-bot .info-task a:hover {
+                color: red;
+            }
+
+.info-task a > div {
+    min-width: 30px;
+}
+
+.info-task i {
+    font-size: 20px;
+}
+
+.user-info-right {
+    background-color: #fff;
+    margin-left: 20px;
+    width: 60%;
+}

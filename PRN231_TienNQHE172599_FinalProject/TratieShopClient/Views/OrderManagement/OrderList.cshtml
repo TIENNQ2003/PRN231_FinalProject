@@ -1,0 +1,117 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <h2 class="mt-4">Danh sách đơn hàng</h2>
+
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Ngày đặt</th>
+                <th>Trạng thái</th>
+                <th>Tổng giá</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="orderTableBody">
+            <!-- Dữ liệu sẽ được tải động -->
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        loadOrders();
+    });
+
+    function loadOrders() {
+        $.ajax({
+            url: "https://localhost:7161/api/Orders",
+            type: "GET",
+            contentType: "application/json",
+            success: function (orders) {
+                $("#orderTableBody").empty();
+                $.each(orders, function (index, order) {
+                    let actionLinks = `<a href="/OrderManagement/Details?id=${order.orderId}" class="btn btn-primary btn-sm">✏ Xem Chi tiết</a>`;
+
+                    if (order.statusId === 0) {
+                        actionLinks += ` <a href="#" class="btn btn-warning btn-sm" onclick="updateOrderStatus(${order.orderId}, 1)">🚚 Đang giao hàng</a>`;
+                    } else if (order.statusId === 1) {
+                        actionLinks += ` <a href="#" class="btn btn-success btn-sm" onclick="updateOrderStatus(${order.orderId}, 2)">✅ Giao hàng thành công</a>`;
+                    }
+
+                    $("#orderTableBody").append(`
+                        <tr>
+                            <td>${order.orderId}</td>
+                            <td>${order.orderDate ? new Date(order.orderDate).toLocaleDateString() : 'N/A'}</td>
+                            <td id="status-${order.orderId}">${order.statusName}</td>
+                            <td>${order.totalPrice ? order.totalPrice.toLocaleString() + ' VND' : '0 VND'}</td>
+                            <td>${actionLinks}</td>
+                        </tr>
+                    `);
+                });
+            },
+            error: function () {
+                swal("❌ Lỗi", "Không thể tải danh sách đơn hàng.", "error");
+            }
+        });
+    }
+
+    function updateOrderStatus(orderId, statusId) {
+        let statusText = statusId === 1 ? "Đang giao hàng" : "Giao hàng thành công";
+
+        swal({
+            title: `Xác nhận cập nhật trạng thái?`,
+            text: `Bạn có chắc muốn cập nhật đơn hàng sang trạng thái "${statusText}"?`,
+            icon: "warning",
+            buttons: ["Hủy", "Đồng ý"],
+            dangerMode: true,
+        }).then((confirm) => {
+            if (confirm) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Orders/${orderId}`,
+                    type: "PUT",
+                    contentType: "application/json",
+                    data: JSON.stringify({ orderId: orderId, statusId: statusId }),
+                    success: function () {
+                        swal("✅ Thành công!", `Đơn hàng đã được cập nhật sang trạng thái "${statusText}".`, "success");
+                        loadOrders();
+                    },
+                    error: function () {
+                        swal("❌ Lỗi", "Không thể cập nhật trạng thái đơn hàng.", "error");
+                    }
+                });
+            }
+        });
+    }
+
+    function deleteOrder(orderId) {
+        swal({
+            title: "Bạn có chắc chắn muốn xóa?",
+            text: "Hành động này không thể hoàn tác!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                $.ajax({
+                    url: `https://localhost:7161/api/Orders/${orderId}`,
+                    type: "DELETE",
+                    success: function () {
+                        swal("🎉 Thành công", "Đơn hàng đã được xóa!", "success").then(() => {
+                            loadOrders();
+                        });
+                    },
+                    error: function () {
+                        swal("❌ Lỗi", "Không thể xóa đơn hàng.", "error");
+                    }
+                });
+            }
+        });
+    }
+</script>

@@ -1,0 +1,224 @@
+﻿@model TratieShopClient.Controllers.ProductListViewModel
+@{
+    ViewData["Title"] = "Danh sách sản phẩm";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/Products/ProductList.css" />
+</head>
+
+<div class="pt-5">
+    <div class="row px-xl-5">
+        <!-- Sidebar -->
+        <div class="col-lg-2 col-md-12" style="border: 1px solid var(--secondary);border-radius: 5px;padding-top: 10px">
+            <form id="myForm" asp-controller="ProductUser" asp-action="ProductList" method="get">
+                <input name="currentPage" value="@Model.CurrentPage" id="currentPage" hidden />
+                <h5 class="font-weight-semi-bold mb-4 text-center mt-2"><i class="fa-solid fa-filter"></i> Bộ Lọc Tìm Kiếm</h5>
+
+                <div class="custom-combobox mb-4">
+                    <select name="Sort" onchange="document.getElementById('myForm').submit()" class="input" id="option">
+                        <option selected="@(Model.Sort == "0")" value="0">Mẫu Mới Nhất</option>
+                        <option selected="@(Model.Sort == "1")" value="1">Mẫu Cũ Nhất</option>
+                        <option selected="@(Model.Sort == "2")" value="2">Giá Tăng Dần</option>
+                        <option selected="@(Model.Sort == "3")" value="3">Giá Giảm Dần</option>
+                    </select>
+                    <span class="custom-arrow"></span>
+                </div>
+
+                <div class="input-group">
+                    <input oninput="this.form.submit()" name="Keyword" type="text" value="@Model.Keyword" class="form-control" placeholder="Tìm kiếm ">
+                    <div class="input-group-append">
+                        <span class="h-100 input-group-text bg-transparent text-primary">
+                            <i class="fa fa-search"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Giá -->
+                <div class="border-bottom mb-2 pb-2 mt-4">
+                    <h6 class="font-weight-semi-bold mb-2">Giá Tiền</h6>
+                    @{
+                        var priceOptions = new[] {
+                            new { Value = "0", Label = "Dưới 1 Triệu" },
+                            new { Value = "1", Label = "1 Triệu Tới 5 Triệu" },
+                            new { Value = "2", Label = "5 Triệu Tới 10 Triệu" },
+                            new { Value = "3", Label = "Trên 10 Triệu" }
+                        };
+                    }
+                    @foreach (var p in priceOptions)
+                    {
+                        <div class="form-check">
+                            <input onchange="this.form.submit()" name="SelectedPrices" class="form-check-input"
+                                   type="checkbox" value="@p.Value"
+                                   @(Model.SelectedPrices.Contains(p.Value) ? "checked" : "") />
+                            <label class="form-check-label">@p.Label</label>
+                        </div>
+                    }
+                </div>
+
+                <!-- Thể Loại -->
+                <div class="border-bottom mb-2 pb-2 mt-4">
+                    <h6 class="font-weight-semi-bold mb-2">Thể Loại</h6>
+                    <div id="list-category">
+                        @foreach (var category in Model.Categories)
+                        {
+                            <div class="d-flex justify-content-between mb-2">
+                                <div class="form-check">
+                                    <input onchange="this.form.submit()" name="SelectedCategories" class="form-check-input" type="checkbox"
+                                           value="@category.CategoryId"
+                                           @(Model.SelectedCategories.Contains(category.CategoryId.ToString()) ? "checked" : "") />
+                                    <label class="form-check-label">@category.CategoryName</label>
+                                </div>
+                                <div class="custom-badge">@category.ProductCount</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Product List -->
+        <div class="col-lg-10 col-md-12">
+            <h2 class="text-center mb-4">Danh sách sản phẩm</h2>
+
+            <div class="row">
+                @if (Model.Products.Any())
+                {
+                    foreach (var product in Model.Products)
+                    {
+                        <div class="col-lg-3 col-md-6 col-sm-12 pb-1">
+                            <div class="card product-item border-0 mb-4" style="height: 440px; border: 1px solid var(--secondary) !important;">
+                                <div class="card-header product-img position-relative overflow-hidden bg-transparent border p-0" style="height: 292px;">
+                                    <div class="sale-label">@product.Discount%</div>
+                                    @{
+                                        var defaultImg = product.ProductImages.ImageUrl;
+                                        if (defaultImg != null)
+                                        {
+                                            <img class="img-fluid w-100" src="@("/" + defaultImg)" style="object-fit: contain" alt="" />
+                                        }
+                                    }
+                                </div>
+                                <div class="card-body border-left border-right text-center p-2">
+                                    <h6 class="mb-3" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@product.ProductName</h6>
+                                    <h6>
+                                        @Math.Round((decimal)product.UnitPrice * (100 - (decimal)product.Discount) / 100, 0).ToString("N0") VND
+                                    </h6>
+                                    <h6 class="text-muted ml-2">
+                                        <del>@Math.Round((decimal)product.UnitPrice, 0).ToString("N0") VND</del>
+                                    </h6>
+                                </div>
+                                <div class="card-footer d-flex justify-content-between border" style="border: 1px solid var(--secondary)">
+                                    <a href="/ProductUser/ProductDetail?id=@product.ProductId" 
+                                       class="btn btn-sm text-dark p-0"><i class="fas fa-eye text-primary mr-1"></i> Xem Chi Tiết</a>
+                                    <a href="javascript:void(0);" class="btn btn-sm text-dark p-0"
+                                       onclick="addToCart(@product.ProductId, @product.UnitPrice, @product.Discount)">
+                                        <i class="fas fa-shopping-cart text-primary mr-1"></i> Thêm Vào Giỏ Hàng
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <h4 class="text-center">Không có sản phẩm nào</h4>
+                }
+            </div>
+
+            <!-- Pagination -->
+            <div class="phantrang" style="margin-left: 20px;">
+                <ul class="pagination justify-content-center" style="flex-wrap: wrap; width: 1100px">
+                    @for (int i = 1; i <= Model.TotalPage; i++)
+                    {
+                        <li class="page-item">
+                            <div class="page-link @(i == Model.CurrentPage ? "active" : "")"
+                                 onclick="changePage(@i)"
+                                 style="margin-bottom: 10px; color: black;">
+                                @i
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function changePage(pageIndex) {
+        var form = document.getElementById("myForm");
+        document.getElementById("currentPage").value = pageIndex;
+        form.submit();
+    }
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function addToCart(productId, unitPrice, discount) {
+        const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+        if (!token) {
+            // Nếu không có token, hiển thị thông báo yêu cầu đăng nhập
+            Swal.fire({
+                icon: 'error',
+                title: 'Thêm vào giỏ hàng thất bại!',
+                text: 'Bạn vui lòng đăng nhập.',
+                showConfirmButton: true,
+                confirmButtonText: 'OK'
+            }).then(() => {
+                // Sau khi người dùng nhấn OK, chuyển hướng đến trang login
+                window.location.href = '/User/Login'; // Thay đổi URL này nếu đường dẫn trang login khác
+            });
+            return; // Dừng hàm nếu không có token
+        }
+        const payload = parseJwt(token);
+        const userId = payload.sub; // Extracting userId from token
+
+        const price = Math.round(unitPrice * (100 - discount) / 100); // Calculating discounted price
+        const quantity = 1; // Default quantity is 1
+
+        const data = {
+            userId: userId,
+            productId: productId,
+            quantity: quantity,
+            price: price,
+        };
+
+        // Make AJAX request
+        $.ajax({
+            url: 'https://localhost:7161/api/Carts',  // Adjust this URL to match your API endpoint
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function (response) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Sản phẩm đã được thêm vào giỏ hàng!',
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK'
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error("Error adding to cart:", error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Đã có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng!',
+                    showConfirmButton: true,
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    }
+
+    function parseJwt(token) {
+        try {
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        } catch (e) {
+            return null;
+        }
+    }
+</script>

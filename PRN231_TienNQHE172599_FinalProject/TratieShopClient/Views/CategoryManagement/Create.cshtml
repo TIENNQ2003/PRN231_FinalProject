@@ -1,0 +1,61 @@
+﻿@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg p-4">
+        <h2 class="text-center text-primary">➕ Thêm loại sản phẩm mới</h2>
+        <form id="addCategoryForm">
+            <input type="hidden" id="isDeleted" value="false" />
+            <div class="mb-3">
+                <label for="categoryName" class="form-label">Tên loại sản phẩm:</label>
+                <input type="text" id="categoryName" class="form-control" required placeholder="Nhập tên loại sản phẩm" />
+            </div>
+            <div class="mb-3">
+                <label for="status" class="form-label">Trạng thái:</label>
+                <select id="status" class="form-control">
+                    <option value="true">Hoạt động</option>
+                    <option value="false">Không hoạt động</option>
+                </select>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn btn-success">✅ Lưu lại</button>
+                <a href="/CategoryManagement/CategoryList" class="btn btn-secondary">❌ Hủy bỏ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#addCategoryForm").submit(function (event) {
+            event.preventDefault();
+            addCategory();
+        });
+    });
+
+    function addCategory() {
+        var category = {
+            categoryName: $("#categoryName").val(),
+            status: $("#status").val() === "true",
+            isDeleted: $("#isDeleted").val() === "true",
+        };
+
+        $.ajax({
+            url: "https://localhost:7161/api/Categories",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(category),
+            success: function () {
+                swal("🎉 Success", "Thêm loại sản phẩm thành công!", "success").then(() => {
+                    window.location.href = "/CategoryManagement/CategoryList";
+                });
+            },
+            error: function () {
+                swal("❌ Error", "Thêm loại sản phẩm thất bại.", "error");
+            }
+        });
+    }
+</script>
